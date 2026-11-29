@@ -10,7 +10,7 @@
  * Νέα κάρτα = νέα κλάση που κληρονομεί το WallBaseCard + μία γραμμή στο register().
  * Κανόνες και design language: AGENTS.md
  */
-const VERSION = '0.26.0';
+const VERSION = '0.27.0';
 
 /* ───────────────────────── 1. Κοινή βάση ───────────────────────── */
 
@@ -147,6 +147,16 @@ const pad2 = (n) => String(Math.floor(n)).padStart(2, '0');
 const hhmm = (t) => `${pad2(t.getHours())}:${pad2(t.getMinutes())}`;
 const hms = (secs) => `${pad2(secs / 3600)}:${pad2((secs % 3600) / 60)}:${pad2(secs % 60)}`;
 
+/* μικραίνει τη γραμματοσειρά ώσπου να χωρέσει το κείμενο */
+const textOver = (e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2;
+function fitEl(e, min) {
+  if (!e) return false;
+  e.style.fontSize = '';
+  if (!e.clientWidth) return false;
+  let size = parseFloat(getComputedStyle(e).fontSize);
+  while (textOver(e) && size > min) { size -= 0.5; e.style.fontSize = `${size}px`; }
+  return textOver(e);
+}
 class WallBaseCard extends HTMLElement {
   constructor() {
     super();
@@ -3568,25 +3578,49 @@ function appliancePopup(card) {
 }
 
 class WallTileCard extends Wall2Card {
+  /* κανένα κομμένο κείμενο: μικραίνει η γραμματοσειρά και, αν πάλι δεν χωρά, η δευτερεύουσα γραμμή κρύβεται */
+  fitText() {
+    const over = textOver;
+    const fit = (e, min, drop) => {
+      if (!e) return;
+      e.style.visibility = '';
+      if (fitEl(e, min) && drop) e.style.visibility = 'hidden';
+    };
+    fit(this.$('.nm'), 10);
+    const sb = this.$('.sb');
+    /* πρόγραμμα όπως «Βαμβακερά (Εντατικό)»: αν δεν χωρά, φεύγει η παρένθεση */
+    fit(sb, 9.5);
+    if (sb.textContent && over(sb)) sb.textContent = sb.textContent.replace(/\s*\(.*\)/, '');
+    fit(sb, 9.5, true);
+    fit(this.$('.v'), this.$('.v').classList.contains('txt') ? 12 : 17);
+    this.$('.v').querySelectorAll('small:not(:empty)').forEach((e) => fit(e, 9, true));
+    fit(this.$('.s'), 9, true);
+  }
+  connectedCallback() {
+    super.connectedCallback?.();
+    if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => { if (this.$('.card')) this.fitText(); });
+    this._ro?.observe(this);
+    document.fonts?.ready.then(() => { if (this.$('.card')) this.fitText(); });
+  }
   static css2 = SCENE_CSS + `
 :host{container-type:size}
 .card.v2{padding:13px 12px 12px 14px;cursor:pointer;--a:#7a858f;--track:rgba(0,0,0,.08);--well:#f2f4f6}
 .dark .card.v2,.card.v2.dark{--track:rgba(255,255,255,.1);--well:#262d33}
 .nm{font:700 12px var(--w-font);line-height:1.15;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:var(--ink)}
 .card:has(.pw:not([hidden])) .nm,.card:has(.pw:not([hidden])) .sb{padding-right:34px}.nm{hyphens:auto;letter-spacing:-.2px}
-.sb{font:600 10.5px var(--w-font);color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sb:empty{display:none}
+.sb{font:600 10.5px var(--w-font);color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden}.sb:empty{display:none}
 .pw{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:22px!important;background:var(--box);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.1);transition:background .3s,color .3s}
 .pw:active{transform:scale(.94)}
-.bt{margin-top:auto;display:flex;align-items:center;gap:9px;min-width:0}
-.rg{position:relative;width:56px;height:56px;flex:none;border-radius:50%;background:conic-gradient(var(--a) 0 var(--p,0%),var(--track) var(--p,0%) 100%);transition:--p 1s}
+.bt{margin-top:auto;display:flex;align-items:center;gap:8px;min-width:0}
+.rg{position:relative;width:52px;height:52px;flex:none;border-radius:50%;background:conic-gradient(var(--a) 0 var(--p,0%),var(--track) var(--p,0%) 100%);transition:--p 1s}
 .art{position:absolute;inset:5px;border-radius:50%;background:var(--well);overflow:hidden}
 .ico{position:absolute;inset:0;display:grid;place-items:center;font-size:24px!important;color:var(--faint);transition:color .4s}
 .vw{min-width:0;flex:1}
-.v{font:500 26px var(--w-font);letter-spacing:-1px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v{font:500 26px var(--w-font);letter-spacing:-1px;line-height:1.1;white-space:nowrap;overflow:hidden}
 .v small{font:600 13px var(--w-font);color:var(--mut);letter-spacing:0}
-.v small:not(:empty){display:block;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v small:not(:empty){display:block;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden}
 .v.txt{font:600 16px var(--w-font);letter-spacing:-.3px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.s{font:600 10.5px var(--w-font);color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{font:600 10.5px var(--w-font);color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden}
 .ft{display:flex;gap:7px;margin-top:6px}.ft .btn{flex:1;height:32px;border-radius:16px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--box);box-shadow:0 1px 4px rgba(0,0,0,.1);font:500 20px var(--w-font);color:var(--ink)}
 .on .ft .btn{border-color:color-mix(in srgb,var(--a) 45%,transparent)}
 .pg{display:none!important}
@@ -3597,8 +3631,15 @@ class WallTileCard extends Wall2Card {
 .dark .card.v2.on,.card.v2.dark.on{background:linear-gradient(170deg,color-mix(in srgb,var(--a) 10%,var(--box)),color-mix(in srgb,var(--a) 26%,var(--box)))}
 .on .pw,.att .pw{background:var(--a);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--a) 40%,transparent)}
 .on .ico{color:var(--a)}
-.card.v2.att{--a:#3fb87a;background:linear-gradient(170deg,color-mix(in srgb,var(--a) 6%,var(--box)),color-mix(in srgb,var(--a) 22%,var(--box)));animation:attn 1.2s ease-out 1}
+.card.v2.att{background:var(--a);box-shadow:0 6px 18px color-mix(in srgb,var(--a) 45%,transparent);animation:attn 1.2s ease-out 1}
 @keyframes attn{30%{transform:scale(1.04)}}
+.card.v2.att .nm,.card.v2.att .sb,.card.v2.att .v,.card.v2.att .v small,.card.v2.att .s{color:#fff}
+.card.v2.att .sb{font-weight:800}
+.card.v2.att .rg{background:#fff}.card.v2.att .art{background:var(--a)}.card.v2.att .ico{color:#fff}
+.card.v2.att .pw{background:#fff;color:var(--a);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.card.v2.pend{background:linear-gradient(170deg,color-mix(in srgb,var(--a) 4%,var(--box)),color-mix(in srgb,var(--a) 12%,var(--box)))}
+.card.v2.pend .pw{background:transparent;color:var(--a);box-shadow:inset 0 0 0 2px var(--a);animation:pendp 1.4s ease-in-out infinite}
+@keyframes pendp{50%{opacity:.45}}
 .card.v2.unavail{opacity:.5}
 `;
   static getConfigForm() {
@@ -3622,6 +3663,7 @@ class WallTileCard extends Wall2Card {
       ['finish_entity', 'Ώρα τέλους (input_datetime) για χρονοδιακόπτη', ent('input_datetime')],
       ['duration_entity', 'Διάρκεια (input_number) για χρονοδιακόπτη', ent('input_number')],
       ['humidity_entity', 'Υγρασία χώρου (για αφυγραντήρα)', ent('sensor')],
+      ['switch_entity', 'Αφυγραντήρας: διακόπτης συμπιεστή (για «Ξεκινά» / «Γέμισε»)', ent('switch')],
       ['attention_entity', 'Θέλει προσοχή: entity (προαιρετικό)', ANY],
       ['attention_state', 'Θέλει προσοχή: κατάσταση (π.χ. done)', TEXT],
       ['attention_text', 'Θέλει προσοχή: κείμενο (π.χ. Τελείωσε)', TEXT],
@@ -3634,7 +3676,7 @@ class WallTileCard extends Wall2Card {
     const c = this._config;
     const wd = c.washdata ? ['state', 'program', 'progress', 'time_remaining', 'elapsed_time', 'total_duration', 'current_power'].map((k) => `sensor.${c.washdata}_${k}`) : [];
     return [...wd, c.cycle_energy_entity, c.entity, c.value_entity, c.secondary_entity, c.power_entity, c.remaining_entity, c.total_entity, c.progress_entity,
-      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity];
+      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity];
   }
   template() {
     return `<div class="card"><div class="nm"></div><div class="sb"></div><button class="ms fill pw" aria-label="On/Off">power_settings_new</button>
@@ -3646,13 +3688,15 @@ class WallTileCard extends Wall2Card {
   kind() { return TILE_KINDS[this.domain()] || TILE_KINDS.sensor; }
   bind() {
     this.tapMore(() => this.open());
-    this.$('.pw').addEventListener('click', () => this.power());
+    /* στις καταστάσεις που περιμένουν τον χρήστη το κουμπί είναι ✓: επιβεβαιώνει, δεν ανάβει/σβήνει */
+    this.$('.pw').addEventListener('click', (e) => { e.stopPropagation(); if (this.$('.card').classList.contains('att')) return this.open(); this.power(); });
     this.$('.dn').addEventListener('click', () => this.step(-1));
     this.$('.up').addEventListener('click', () => this.step(1));
     this.$('.vac').addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) this.call('vacuum', b.dataset.v, { entity_id: this._config.entity }); });
   }
   open() {
     const c = this._config, d = this.domain();
+    if (this.$('.card').classList.contains('full')) { this._ackFull = this._lowAt; this.update(); return; }
     if (this.$('.card').classList.contains('att') && (c.attention_entity || c.appliance)) { this._ack = this.st(c.attention_entity || c.entity)?.last_changed; if (c.ack_entity) this.call('input_select', 'select_option', { entity_id: c.ack_entity, option: 'off' }); this.update(); return; }
     if (this._config.appliance) return appliancePopup(this);
     if (d === 'vacuum') return vacuumPopup(this);
@@ -3741,6 +3785,7 @@ class WallTileCard extends Wall2Card {
     const c = this._config, d = this.domain(), k = this.kind(), id = c.entity;
     const s = this.st(id), a = s?.attributes || {}, ok = this.available(id), st = this.val(id);
     const card = this.$('.card');
+    card.style.removeProperty('--a');
     card.style.setProperty('--a', c.color || (d === 'climate' && ['cool', 'dry'].includes(st) ? '#2f86d9' : k.color));
     ANIMS.forEach((n) => card.classList.toggle('a-' + n, (c.animation || k.anim) === n));
     const w = this.num(c.power_entity);
@@ -3755,8 +3800,25 @@ class WallTileCard extends Wall2Card {
     if (ap && !c.attention_entity) att = ap.done;
     if (att && ap && !c.attention_entity && this._ack && this._ack === s?.last_changed) att = false;
     if (att && this._ack && this._ack === this.st(c.attention_entity)?.last_changed) att = false;
+    /* αφυγραντήρας: άναψε αλλά ο συμπιεστής καθυστερεί ~3′ (ξεκινά…)· αν περάσει πολύ χωρίς κατανάλωση, μάλλον γέμισε το δοχείο */
+    let pend = null, full = false;
+    if (d === 'humidifier' && !isNaN(w) && ok && st === 'on') {
+      const sw = this.st(c.switch_entity), swOn = sw ? sw.state === 'on' : a.action === 'drying';
+      if (w > 5 || !swOn) this._lowAt = null;
+      else {
+        if (!this._lowAt) this._lowAt = this._wasRun ? Date.now() : new Date(sw?.last_changed || s.last_changed).getTime();
+        const el = (Date.now() - this._lowAt) / 1000;
+        if (el < (c.full_after || 360)) pend = Math.min(0.97, el / (c.start_seconds || 190)); else full = this._ackFull !== this._lowAt;
+      }
+      this._wasRun = w > 5;
+    }
+    if (full) att = true;
+    card.classList.toggle('pend', pend != null);
+    card.classList.toggle('full', full);
     card.classList.toggle('on', on && !att);
     card.classList.toggle('att', att);
+    /* το χρώμα κατάστασης υπερισχύει από το χρώμα της συσκευής */
+    if (att) card.style.setProperty('--a', full ? '#c25e08' : '#23805a');
     card.classList.toggle('unavail', !ok);
     const icon = c.icon || (d === 'climate' && ['cool', 'dry'].includes(st) ? 'ac_unit' : k.icon);
     /* εικονογραφημένα μόνο αν ζητηθούν (pic: auto ή όνομα)· προεπιλογή: απλό εικονίδιο και όνομα */
@@ -3781,9 +3843,10 @@ class WallTileCard extends Wall2Card {
     const left = this.minutesLeft();
     if (!ok) v = '<small>μη διαθέσιμο</small>';
     else if (ap) {
-      if (ap.run) {
+      if (att) { v = durText(ap.elapsed) || 'Έτοιμο'; sub = ap.energy ? `${fmt(ap.energy, 2)} kWh` : ''; }
+      else if (ap.run) {
         v = ap.paused ? 'Σε παύση' : ap.remaining != null ? `${durText(ap.remaining)}<small> απομένουν</small>` : `${durText(ap.elapsed) || 'Λειτουργεί'}`;
-        sub = [ap.program, ap.elapsed != null && ap.remaining != null ? `σε λειτουργία ${durText(ap.elapsed)}` : ''].filter(Boolean).join(' · ');
+        sub = '';
         prog = ap.progress;
       } else if (ap.done) { v = durText(ap.elapsed) || 'Έτοιμο'; sub = ap.energy ? `${fmt(ap.energy, 2)} kWh` : agoText(ap.finished) || ''; }
       else { v = ''; sub = ''; }
@@ -3818,7 +3881,9 @@ class WallTileCard extends Wall2Card {
       v = on ? (a.brightness ? `${Math.round(a.brightness / 2.55)}%` : a.preset_mode || 'Αναμμένο') : '';
     } else if (!on && OFFS.includes(st)) v = `<small>${grState(st)}</small>`;
     else v = `${grState(st)}<small> ${a.unit_of_measurement || ''}</small>`;
-    if (att && !ap) { v = c.attention_text || 'Έτοιμο'; sub = ''; steps = false; }
+    if (pend != null) { v = 'Ξεκινά'; sub = ''; steps = false; prog = pend * 100; }
+    if (full) { v = 'Γέμισε'; sub = ''; steps = false; }
+    else if (att && !ap) { v = c.attention_text || 'Έτοιμο'; sub = ''; steps = false; }
     if (att && ap) steps = false;
     if (c.secondary_entity && !att) { const ss = this.st(c.secondary_entity); if (ss) sub = `${grState(ss.state)} ${ss.attributes.unit_of_measurement || ''}`.trim(); }
 
@@ -3835,7 +3900,7 @@ class WallTileCard extends Wall2Card {
     this.$('.v').classList.toggle('txt', !/^[\d—–-]/.test(v.replace(/<[^>]+>/g, '').trim()));
     /* υπότιτλος: πρόγραμμα ή κατάσταση */
     const HV = { heat: 'Θέρμανση', cool: 'Ψύξη', dry: 'Αφύγρανση', fan_only: 'Ανεμιστήρας', heat_cool: 'Αυτόματο', auto: 'Αυτόματο', off: 'Σβηστό' };
-    this.$('.sb').textContent = !ok ? '' : att ? 'Έτοιμο · πάτα για OK' : ap ? (ap.run ? ap.program || '' : ap.paused ? 'Σε παύση' : '')
+    this.$('.sb').textContent = !ok || pend != null || (att && !full) ? '' : full ? 'Άδειασμα' : ap ? (ap.run ? ap.program || '' : ap.paused ? 'Σε παύση' : '')
       : ['climate', 'vacuum', 'humidifier'].includes(d) || !on ? '' : grState(st) === 'Αναμμένο' ? '' : grState(st) || '';
     if (this.$('.sb').textContent === sub) sub = '';
     this.$('.vac').hidden = d !== 'vacuum' || !ok;
@@ -3844,7 +3909,8 @@ class WallTileCard extends Wall2Card {
     const pct = att ? 100 : prog != null && !isNaN(prog) ? clamp(prog, 0, 100) : 0;
     this.$('.rg').style.setProperty('--p', `${pct}%`);
     art.style.setProperty('--lvl', scene === 'washer' ? (on ? '40%' : '85%') : `${Math.max(8, pct)}%`);
-    this.tick((left != null && on) || !!ap);
+    this.fitText();
+    this.tick((left != null && on) || !!ap || pend != null || (d === 'humidifier' && this._lowAt != null));
   }
 }
 
@@ -4394,9 +4460,6 @@ class WallCarTile extends Wall2Card {
     const c = this._config, s = this.st(c.entity);
     this.$('.card').style.setProperty('--c', c.color || (c.electric ? '#c0392b' : '#5f6b76'));
     this.$('.ci').textContent = c.electric ? 'electric_car' : 'directions_car';
-    const status = this.st(c.status_entity);
-    const where = status ? (ZONE_GR[status.state] || this.st(`zone.${status.state}`)?.attributes?.friendly_name || status.state) : '';
-    this.$('.n').innerHTML = `${c.name || this.friendly(c.entity)}${where ? ` <small>· ${where}</small>` : ''}`;
     const pct = s?.attributes?.unit_of_measurement === '%' ? this.num(c.entity) : NaN;
     const bat = this.$('.bat'); bat.hidden = isNaN(pct);
     if (!bat.hidden) bat.firstElementChild.style.width = `${pct}%`;
@@ -4404,10 +4467,28 @@ class WallCarTile extends Wall2Card {
     this.$('.cv').innerHTML = isNaN(pct) ? '' : `${Math.round(pct)}%${!isNaN(rng) ? `<small>${Math.round(rng)} km</small>` : ''}`;
     const price = this.st(c.price_entity), fuel = this.$('.fuel');
     fuel.hidden = !price || !this.available(c.price_entity);
-    if (!fuel.hidden) fuel.innerHTML = `<span class="ms">local_gas_station</span>${c.price_label || 'Φθηνότερο'} <b>${fmt(+price.state, 3)} ${price.attributes.unit_of_measurement || '€'}</b>${price.attributes.station || price.attributes.name ? ` · ${price.attributes.station || price.attributes.name}` : ''}`;
+    this._station = price?.attributes?.station || price?.attributes?.name || '';
+    if (!fuel.hidden) fuel.innerHTML = `<b>${fmt(+price.state, 3)} €</b><span class="stn"></span>`;
     const pre = this.$('.pre'); pre.hidden = !c.climate_entity;
     if (!pre.hidden) pre.classList.toggle('chg', this.val(c.climate_entity) !== 'off');
     this.$('.ci').classList.toggle('chg', this.val(c.charging_entity) === 'on');
+    this.fitName();
+  }
+  fitName() {
+    const c = this._config, n = this.$('.n');
+    n.style.fontSize = '';
+    n.textContent = c.name || this.friendly(c.entity);
+    fitEl(n, 10.5);
+    const fuel = this.$('.fuel'), stn = fuel.querySelector('.stn');
+    if (!stn) return;
+    /* ολόκληρο το πρατήριο αν χωρά, αλλιώς χωρίς την εταιρεία σε παρένθεση */
+    stn.textContent = this._station;
+    if (fitEl(fuel, 10.5)) { stn.textContent = this._station.replace(/\s*\(.*\)/, ''); fitEl(fuel, 9); }
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    if (!this._ro && window.ResizeObserver) this._ro = new ResizeObserver(() => { if (this.$('.n')) this.fitName(); });
+    this._ro?.observe(this);
   }
 }
 
@@ -4577,7 +4658,7 @@ class WallNoticeCard extends Wall2Card {
 .card.v2.bar{flex-direction:row;align-items:center;gap:12px;padding:0 12px 0 14px;cursor:pointer;background:none;box-shadow:none}
 .card.v2.bar.open{background:var(--box);box-shadow:var(--w-shadow,0 4px 14px rgba(0,0,0,.08))}
 .bar .bi{font-size:24px;color:var(--n)}.bar .bt{flex:1;min-width:0;line-height:1.2}
-.bar .bt b{display:block;font:800 15px var(--w-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .bt small{font:600 12px var(--w-font);color:var(--mut)}
+.bar .bt b{display:block;font:800 13.5px var(--w-font);line-height:1.15;text-wrap:balance}.bar .bt small{font:600 12px var(--w-font);color:var(--mut)}
 .bar .cnt{font:800 12px var(--w-font);padding:3px 9px;border-radius:10px;background:var(--chip);color:var(--mut)}
 .bar .chev{color:var(--faint)}
 .xp .n{margin-top:6px}.card.v2.bar.open .chev{transform:rotate(180deg)}.chev{transition:transform .3s}
@@ -4856,12 +4937,12 @@ class WallHealthCard extends Wall2Card {
   static css2 = `
 .card.v2{padding:13px 12px 12px 14px;cursor:pointer;--a:#3fb87a}
 .card.v2.bad{--a:#e8603c}.card.v2.warn{--a:#f0a020}
-.nm{font:700 12px var(--w-font)}.sb{font:600 10.5px var(--w-font);color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{font:700 12px var(--w-font)}.sb{font:600 10.5px var(--w-font);color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden}
 .bt{margin-top:auto;display:flex;align-items:center;gap:10px}
 .rg{position:relative;width:56px;height:56px;flex:none;border-radius:50%;background:conic-gradient(var(--a) 0 var(--p,100%),rgba(128,128,128,.18) var(--p,100%) 100%)}
 .rg span{position:absolute;inset:5px;border-radius:50%;display:grid;place-items:center;background:var(--box);color:var(--a);font-size:28px}
 .v{font:500 26px var(--w-font);letter-spacing:-1px;line-height:1}.v small{display:block;font:600 11px var(--w-font);color:var(--mut);letter-spacing:0;margin-top:2px}
-.dots{position:absolute;right:12px;top:13px;display:flex;gap:3px}.dots i{width:7px;height:7px;border-radius:50%;background:#3fb87a}.dots i.b{background:#e8603c}.dots i.w{background:#f0a020}
+.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:7px;height:7px;border-radius:50%;background:#3fb87a}.dots i.b{background:#e8603c}.dots i.w{background:#f0a020}
 `;
   static getConfigForm() { return form([['name', 'Όνομα', TEXT], ['include', 'Επιπλέον entities', { entity: { multiple: true } }], ['exclude', 'Εξαίρεση entities', { entity: { multiple: true } }]]); }
   static getStubConfig() { return {}; }
@@ -4953,7 +5034,8 @@ class WallHealthCard extends Wall2Card {
     const bad = all.filter((i) => i.lvl === 'bad').length, warn = all.filter((i) => i.lvl === 'warn').length, ok = all.filter((i) => i.lvl === 'ok' || i.lvl === 'info').length;
     const card = this.$('.card'); card.classList.toggle('bad', bad > 0); card.classList.toggle('warn', !bad && warn > 0);
     this.$('.nm').textContent = c.name || 'Συσκευές';
-    this.$('.sb').textContent = bad || warn ? [bad && `${bad} με πρόβλημα`, warn && `${warn} για έλεγχο`].filter(Boolean).join(' · ') : `${all.length} συσκευές`;
+    this.$('.sb').textContent = bad ? `${bad} ${bad === 1 ? 'βλάβη' : 'βλάβες'}${warn ? ` · ${warn} ακόμη` : ''}` : warn ? `${warn} για έλεγχο` : `${all.length} συσκευές`;
+    requestAnimationFrame(() => fitEl(this.$('.sb'), 9));
     this.$('.rg').style.setProperty('--p', `${all.length ? Math.round((ok / all.length) * 100) : 100}%`);
     this.$('.rg span').textContent = bad ? 'error' : warn ? 'warning' : 'verified';
     this.$('.v').innerHTML = bad || warn ? `${bad + warn}<small>${bad ? 'προβλήματα' : 'για έλεγχο'}</small>` : `OK<small>όλα δουλεύουν</small>`;
@@ -5173,9 +5255,9 @@ class WallAmsCard extends Wall2Card {
 class WallMediaCard extends Wall2Card {
   static css2 = `
 .card.v2{padding:12px;gap:10px}
-.now{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}
+.now{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
 .art{width:52px;height:52px;border-radius:12px;background:linear-gradient(140deg,#c0653a,#6b2d1a) center/cover;display:grid;place-items:center;color:#fff}
-.mt{min-width:0}.mt b{display:block;font:800 14px var(--w-font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt small{font:600 12px var(--w-font);color:var(--mut);white-space:nowrap}
+.mt{min-width:0}.mt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:800 13.5px var(--w-font);line-height:1.15}.mt small{display:block;font:600 12px var(--w-font);color:var(--mut);white-space:nowrap;overflow:hidden}
 .mp{height:4px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}.mp i{display:block;height:100%;background:#c0653a;width:0}
 .mc{display:flex;justify-content:space-around;align-items:center}.mc button .ms{font-size:28px;color:var(--mut)}
 .mc .pp{width:44px;height:44px;border-radius:50%;background:#c0653a;color:#fff;display:grid;place-items:center}.mc .pp .ms{color:#fff;font-size:26px}
@@ -5216,7 +5298,9 @@ class WallMediaCard extends Wall2Card {
     art.querySelector('.ms').hidden = !!a.entity_picture;
     art.querySelector('.ms').textContent = (a.device_class === 'tv' || /tv/i.test(id)) ? 'tv' : 'music_note';
     this.$('.mt b').textContent = a.media_title || (st === 'off' ? 'Σβηστό' : a.source || this.friendly(id));
-    this.$('.mt small').textContent = [a.media_artist || a.app_name, a.friendly_name].filter(Boolean).join(' · ');
+    /* η συσκευή φαίνεται ήδη στα κουμπιά από κάτω */
+    this.$('.mt small').textContent = a.media_artist || a.app_name || '';
+    requestAnimationFrame(() => { fitEl(this.$('.mt b'), 11.5); fitEl(this.$('.mt small'), 10); });
     const p = mediaProgress(s);
     this.$('.mp i').style.width = p != null ? `${p}%` : '0';
     this.$('.pp .ms').textContent = st === 'playing' ? 'pause' : 'play_arrow';
