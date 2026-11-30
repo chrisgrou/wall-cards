@@ -10,7 +10,7 @@
  * Νέα κάρτα = νέα κλάση που κληρονομεί το WallBaseCard + μία γραμμή στο register().
  * Κανόνες και design language: AGENTS.md
  */
-const VERSION = '0.27.0';
+const VERSION = '0.28.0';
 
 /* ───────────────────────── 1. Κοινή βάση ───────────────────────── */
 
@@ -303,7 +303,7 @@ const POPUP_CSS = `
 .sw button:active{transform:scale(.92)}
 .chips{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;scrollbar-width:none}.chips button{flex:1 1 0;min-width:0;justify-content:center;white-space:nowrap;padding:0 8px!important;gap:5px!important}.chips button span:last-child{overflow:hidden;text-overflow:ellipsis}
 .seg{display:flex;gap:3px;padding:4px;border-radius:18px;background:var(--w-track)}.seg button{flex:1 1 0;min-width:0;height:46px;border-radius:14px;font:700 14px var(--w-font);color:var(--w-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background .2s,color .2s}.seg button.sel{background:var(--acc,var(--w-blue));color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.chips.stack button{flex-direction:column;height:62px;gap:3px!important;font-size:12.5px;padding:0 4px!important}.chips.stack .ms{font-size:22px}
+.chips.stack button{flex-direction:column;height:62px;gap:3px!important;font-size:12.5px;padding:0 4px!important}.chips.stack.two button{height:78px;white-space:pre-line;line-height:1.25}.chips.stack .ms{font-size:22px}
 .chips button{min-height:48px;padding:0 16px;border-radius:16px;background:#fff;font:600 15px var(--w-font);
   display:flex;align-items:center;gap:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);transition:background .2s,color .2s,transform .15s}
 .chips button:active{transform:scale(.96)}
@@ -2849,7 +2849,7 @@ class WallPersonCard extends WallWideCard {
 const ROOM_GR = {
   bedroom: ['Υπνοδωμάτιο', 'bed'], 'master bedroom': ['Κύριο υπνοδ.', 'king_bed'], 'living room': ['Σαλόνι', 'chair'],
   kitchen: ['Κουζίνα', 'kitchen'], bathroom: ['Μπάνιο', 'bathtub'], home: ['Σπίτι', 'home'], office: ['Γραφείο', 'desk'],
-  'kids room': ['Παιδικό', 'child_care'], 'guest room': ['Ξενώνας', 'bed'],
+  'kids room': ['Παιδικό', 'child_care'], 'guest room': ['Ξενώνας', 'bed'], outside: ['Έξω', 'park'],
 };
 const roomInfo = (o) => ROOM_GR[String(o).toLowerCase()] || [o, 'meeting_room'];
 
@@ -3502,6 +3502,63 @@ function teslaPopup(card) {
   });
 }
 
+/* ── Αφυγραντήρας (v2 κάρτα) ── */
+function dehumidifierPopup(card) {
+  const c = card._config, id = c.entity;
+  if (!card.available(id)) return card.moreInfo(id);
+  const hum = () => { const n = card.num(c.humidity_entity); return isNaN(n) ? card.st(id)?.attributes?.current_humidity : n; };
+  openPopup(card, {
+    icon: 'water_drop', size: 'lg', title: c.name || card.friendly(id), accent: () => c.color || '#3d7fe0',
+    status: () => {
+      const cl = card.$('.card').classList, w = card.num(c.power_entity), h = hum();
+      const st = cl.contains('pend') ? 'Ξεκινά' : card.val(id) !== 'on' ? 'Κλειστός' : !isNaN(w) && w <= 5 ? 'Σε αναμονή' : 'Λειτουργεί';
+      return [st, h != null && `υγρασία ${Math.round(h)}%`, !isNaN(w) && w > 5 && `${Math.round(w)} W`].filter(Boolean).join(' · ');
+    },
+    actions: () => { const on = card.val(id) === 'on'; return [{ label: on ? 'Σβήσιμο' : 'Άναμμα', icon: 'power_settings_new', pri: !on, tap: () => card.power() }]; },
+    render: (p) => {
+      const a = card.st(id)?.attributes || {};
+      const go = (dir) => () => card.call('humidifier', 'set_humidity', { entity_id: id, humidity: clamp(Math.round((a.humidity + dir * 5) / 5) * 5, 30, 80) });
+      if (a.humidity != null) popStepper(popSection(p, 'Στόχος υγρασίας'), { text: `${Math.round(a.humidity)}%`, dec: go(-1), inc: go(1) });
+      const sel = card.st(c.room_entity);
+      if (sel?.attributes?.options?.length) {
+        const domain = c.room_entity.split('.')[0];
+        /* το «Σπίτι» πρώτο· ο εξωτερικός χώρος δεν έχει νόημα για αφυγραντήρα */
+        const rooms = sel.attributes.options.filter((o) => String(o).toLowerCase() !== 'outside')
+          .sort((x, y) => (String(y).toLowerCase() === 'home') - (String(x).toLowerCase() === 'home'));
+        popChips(popSection(p, 'Η υγρασία μετριέται από'), rooms.map((o) => {
+          const [label, icon] = roomInfo(o), h = roomHumidity(card._hass, o);
+          return { label: isNaN(h) ? label : `${label}
+${Math.round(h)}%`, icon, sel: sel.state === o, tap: () => card.call(domain, 'select_option', { entity_id: c.room_entity, option: o }) };
+        }));
+        p.body.lastElementChild.querySelector('.chips').classList.add('two');
+      }
+    },
+  });
+}
+
+/* ── Καθαριστής αέρα με έξυπνη πρίζα: η ταχύτητα συμπεραίνεται από την κατανάλωση, δεν αλλάζει από εδώ ── */
+const PUR_GR = { off: 'Κλειστός', standby: 'Αναμονή', sleep: 'Ύπνος', low: 'Χαμηλή', medium: 'Μεσαία', high: 'Υψηλή', turbo: 'Turbo' };
+function purifierPopup(card) {
+  const c = card._config, sw = c.toggle_entity;
+  const on = () => card.val(sw) === 'on';
+  const mode = () => (!on() ? 'Κλειστός' : PUR_GR[String(card.val(c.entity)).toLowerCase()] || card.val(c.entity));
+  openPopup(card, {
+    icon: 'air_purifier', size: 'sm', title: c.name || card.friendly(c.entity), accent: () => c.color || '#2f86d9',
+    status: () => (on() ? 'Λειτουργεί' : 'Κλειστός'),
+    actions: () => [{ label: on() ? 'Σβήσιμο' : 'Άναμμα', icon: 'power_settings_new', pri: !on(), tap: () => card.power() }],
+    render: (p) => {
+      const w = card.num(c.usage_entity), s = card.st(sw);
+      popFacts(popSection(p), [
+        ['Ταχύτητα', mode(), 'mode_fan'],
+        ['Κατανάλωση', isNaN(w) ? null : `${fmt(w, 0)} W`, 'bolt'],
+        [on() ? 'Άναψε' : 'Έσβησε', s?.last_changed ? agoText(new Date(s.last_changed)) : null, 'schedule'],
+        ...(c.energy_entities || []).map((e, i) => { const n = card.num(e); return [i ? 'Ενέργεια συνολικά' : 'Από το άναμμα', isNaN(n) ? null : `${fmt(n, 2)} kWh`, 'electric_meter']; }),
+      ]);
+      popSection(p).append(el('p', 'grp', 'Η ταχύτητα αλλάζει από τα κουμπιά της συσκευής.'));
+    },
+  });
+}
+
 function appliancePopup(card) {
   const c = card._config;
   const p = openPopup(card, {
@@ -3664,6 +3721,9 @@ class WallTileCard extends Wall2Card {
       ['duration_entity', 'Διάρκεια (input_number) για χρονοδιακόπτη', ent('input_number')],
       ['humidity_entity', 'Υγρασία χώρου (για αφυγραντήρα)', ent('sensor')],
       ['switch_entity', 'Αφυγραντήρας: διακόπτης συμπιεστή (για «Ξεκινά» / «Γέμισε»)', ent('switch')],
+      ['room_entity', 'Αφυγραντήρας: επιλογή δωματίου (select)', ent(['select', 'input_select'])],
+      ['toggle_entity', 'Το ⏻ ανάβει άλλο entity (π.χ. πρίζα του καθαριστή)', ent(['switch', 'input_boolean', 'fan'])],
+      ['usage_entity', 'Κατανάλωση W μόνο για το popup', ent('sensor')],
       ['attention_entity', 'Θέλει προσοχή: entity (προαιρετικό)', ANY],
       ['attention_state', 'Θέλει προσοχή: κατάσταση (π.χ. done)', TEXT],
       ['attention_text', 'Θέλει προσοχή: κείμενο (π.χ. Τελείωσε)', TEXT],
@@ -3676,7 +3736,7 @@ class WallTileCard extends Wall2Card {
     const c = this._config;
     const wd = c.washdata ? ['state', 'program', 'progress', 'time_remaining', 'elapsed_time', 'total_duration', 'current_power'].map((k) => `sensor.${c.washdata}_${k}`) : [];
     return [...wd, c.cycle_energy_entity, c.entity, c.value_entity, c.secondary_entity, c.power_entity, c.remaining_entity, c.total_entity, c.progress_entity,
-      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity];
+      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity, c.toggle_entity, c.usage_entity, c.room_entity, ...(c.energy_entities || [])];
   }
   template() {
     return `<div class="card"><div class="nm"></div><div class="sb"></div><button class="ms fill pw" aria-label="On/Off">power_settings_new</button>
@@ -3704,10 +3764,13 @@ class WallTileCard extends Wall2Card {
     if (this.timer()) return this.timerPopup();
     if (d === 'climate') return climatePopup(this);
     if (d === 'light') return lightPopup(this);
+    if (d === 'humidifier') return dehumidifierPopup(this);
+    if (c.toggle_entity && this._scene === 'purifier') return purifierPopup(this);
     this.moreInfo(c.entity);
   }
   power() {
     const c = this._config, d = this.domain(), id = c.entity;
+    if (c.toggle_entity) return this.call('homeassistant', 'toggle', { entity_id: c.toggle_entity });
     if (!this.available(id)) return;
     if (d === 'climate') return this.call('climate', this.val(id) === 'off' ? 'turn_on' : 'turn_off', { entity_id: id });
     if (d === 'vacuum') return this.call('vacuum', this.val(id) === 'cleaning' ? 'return_to_base' : 'start', { entity_id: id });
@@ -3813,6 +3876,13 @@ class WallTileCard extends Wall2Card {
       this._wasRun = w > 5;
     }
     if (full) att = true;
+    if (c.toggle_entity) {
+      /* η ένδειξη λειτουργίας αργεί λίγα δευτερόλεπτα: δείξε αμέσως ότι πατήθηκε */
+      const tg = this.st(c.toggle_entity), tOn = tg?.state === 'on', idle = ['off', 'standby', 'unknown'].includes(st.toLowerCase());
+      if (!tOn) on = false;
+      else if (st.toLowerCase() === 'off' && Date.now() - new Date(tg.last_changed).getTime() < 60000) { pend = 0.5; on = false; }
+      else on = !idle;
+    }
     card.classList.toggle('pend', pend != null);
     card.classList.toggle('full', full);
     card.classList.toggle('on', on && !att);
@@ -3834,7 +3904,7 @@ class WallTileCard extends Wall2Card {
     this.$('.ico').textContent = att ? 'check' : icon;
     this.$('.nm').textContent = c.name || a.friendly_name || id;
     const pwMode = c.power_button || (['climate', 'humidifier', 'fan', 'vacuum', 'switch', 'light', 'input_boolean'].includes(d) ? 'show' : 'hide');
-    this.$('.pw').hidden = pwMode === 'hide' && !att;
+    this.$('.pw').hidden = pwMode === 'hide' && !att && !c.toggle_entity;
     this.$('.pw').textContent = att ? 'check' : d === 'vacuum' ? (st === 'cleaning' ? 'pause' : 'play_arrow') : 'power_settings_new';
 
     const held = this._hold && Date.now() < this._hold.until;
@@ -3881,6 +3951,7 @@ class WallTileCard extends Wall2Card {
       v = on ? (a.brightness ? `${Math.round(a.brightness / 2.55)}%` : a.preset_mode || 'Αναμμένο') : '';
     } else if (!on && OFFS.includes(st)) v = `<small>${grState(st)}</small>`;
     else v = `${grState(st)}<small> ${a.unit_of_measurement || ''}</small>`;
+    if (c.toggle_entity && pend == null && ok) v = this.val(c.toggle_entity) !== 'on' ? '' : PUR_GR[st.toLowerCase()] || v;
     if (pend != null) { v = 'Ξεκινά'; sub = ''; steps = false; prog = pend * 100; }
     if (full) { v = 'Γέμισε'; sub = ''; steps = false; }
     else if (att && !ap) { v = c.attention_text || 'Έτοιμο'; sub = ''; steps = false; }
@@ -3900,7 +3971,7 @@ class WallTileCard extends Wall2Card {
     this.$('.v').classList.toggle('txt', !/^[\d—–-]/.test(v.replace(/<[^>]+>/g, '').trim()));
     /* υπότιτλος: πρόγραμμα ή κατάσταση */
     const HV = { heat: 'Θέρμανση', cool: 'Ψύξη', dry: 'Αφύγρανση', fan_only: 'Ανεμιστήρας', heat_cool: 'Αυτόματο', auto: 'Αυτόματο', off: 'Σβηστό' };
-    this.$('.sb').textContent = !ok || pend != null || (att && !full) ? '' : full ? 'Άδειασμα' : ap ? (ap.run ? ap.program || '' : ap.paused ? 'Σε παύση' : '')
+    this.$('.sb').textContent = !ok || pend != null || (att && !full) || c.toggle_entity ? '' : full ? 'Άδειασμα' : ap ? (ap.run ? ap.program || '' : ap.paused ? 'Σε παύση' : '')
       : ['climate', 'vacuum', 'humidifier'].includes(d) || !on ? '' : grState(st) === 'Αναμμένο' ? '' : grState(st) || '';
     if (this.$('.sb').textContent === sub) sub = '';
     this.$('.vac').hidden = d !== 'vacuum' || !ok;
