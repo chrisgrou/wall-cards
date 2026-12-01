@@ -10,7 +10,7 @@
  * Νέα κάρτα = νέα κλάση που κληρονομεί το WallBaseCard + μία γραμμή στο register().
  * Κανόνες και design language: AGENTS.md
  */
-const VERSION = '0.28.0';
+const VERSION = '0.29.0';
 
 /* ───────────────────────── 1. Κοινή βάση ───────────────────────── */
 
@@ -354,7 +354,7 @@ function openPopup(card, spec) {
 </div></div>`;
   const $ = (s) => root.querySelector(s);
   const veil = $('.veil'), sheet = $('.sheet'), body = $('.pb'), nav = $('.tabs');
-  let idle, closed = false, tab = spec.tabs?.[0]?.id;
+  let idle, closed = false, tab = spec.tab || spec.tabs?.[0]?.id;
 
   /* Το φύλλο «βγαίνει» από την κάρτα και γυρίζει σε αυτήν: μετατόπιση από το κέντρο του ως το κέντρο της κάρτας */
   const aim = () => {
@@ -383,13 +383,13 @@ function openPopup(card, spec) {
     refresh() {
       $('.pi').textContent = spec.icon || 'tune';
       $('.pn').textContent = popTitle(card, spec);
-      $('.ps').textContent = spec.status?.() || '';
+      $('.ps').textContent = spec.status?.(tab) || '';
       if (spec.accent) sheet.style.setProperty('--acc', spec.accent());
       sheet.classList.toggle('dk', !!card.shadowRoot?.querySelector('.card.dark'));
       const hx = spec.head?.() || [], phx = $('.phx');
       phx.hidden = !hx.length;
       phx.replaceChildren(...hx.map(({ icon, label, sel, tap }) => { const b = el('button', 'ms fill' + (sel ? ' sel' : ''), icon); b.setAttribute('aria-label', label || icon); b.addEventListener('click', tap); return b; }));
-      const acts = spec.actions?.() || [], foot = $('.pf');
+      const acts = spec.actions?.(tab) || [], foot = $('.pf');
       foot.hidden = !acts.length;
       foot.replaceChildren(...acts.filter(Boolean).map(({ label, icon, pri, tap }) => {
         const b = el('button', pri ? 'pri' : '');
@@ -3559,6 +3559,95 @@ function purifierPopup(card) {
   });
 }
 
+/* ── Λέβητας (Ariston): entities με κοινό πρόθεμα, π.χ. boiler → climate.boiler, sensor.boiler_pressure ── */
+const boilerIds = (b) => ({
+  climate: `climate.${b}`, dhw: `water_heater.${b}`, flame: `binary_sensor.${b}_flame`, dhwFlame: `binary_sensor.${b}_dhw_flame`,
+  heatReq: `binary_sensor.${b}_heat_request`, pressure: `sensor.${b}_pressure`, flow: `sensor.${b}_flow`, ret: `sensor.${b}_return`,
+  setpoint: `sensor.${b}_flow_setpoint`, errors: `sensor.${b}_errors`, outside: `sensor.${b}_outside_temp`,
+  gasHeat: `sensor.${b}_heating_gas`, gasDhw: `sensor.${b}_dhw_gas`,
+});
+const SEASON = { winter: ['Χειμώνας', 'ac_unit'], summer: ['Καλοκαίρι', 'sunny'] };
+function boilerFacts(card, p) {
+  const I = boilerIds(card._config.boiler), n = (id) => card.num(id);
+  const pr = n(I.pressure), er = n(I.errors);
+  popFacts(popSection(p, 'Κατάσταση'), [
+    ['Πίεση', isNaN(pr) ? null : `${fmt(pr, 1)} bar${pr < 1 ? ' · χαμηλή' : ''}`, 'speed'],
+    ['Σφάλματα', isNaN(er) ? null : er ? `${er}` : 'Κανένα', 'error'],
+    ['Προσαγωγή', isNaN(n(I.flow)) ? null : `${Math.round(n(I.flow))}°`, 'arrow_upward'],
+    ['Επιστροφή', isNaN(n(I.ret)) ? null : `${Math.round(n(I.ret))}°`, 'arrow_downward'],
+    ['Έξω', isNaN(n(I.outside)) ? null : `${fmt(n(I.outside), 0)}°`, 'thermostat'],
+    ['Αέριο θέρμανσης σήμερα', isNaN(n(I.gasHeat)) ? null : `${fmt(n(I.gasHeat), 1)} kWh`, 'local_fire_department'],
+  ]);
+}
+function boilerPopup(card) {
+  const c = card._config, I = boilerIds(c.boiler), id = I.climate;
+  if (!card.available(id)) return card.moreInfo(id);
+  const set = (service, data) => card.call('climate', service, { entity_id: id, ...data });
+  openPopup(card, {
+    icon: 'local_fire_department', size: 'md', title: c.name || 'Λέβητας', accent: () => c.color || '#e0702a',
+    status: () => {
+      const s = card.st(id), a = s?.attributes || {}, fl = card.val(I.flame) === 'on';
+      const st = s?.state === 'off' ? 'Κλειστή θέρμανση' : fl && card.val(I.heatReq) === 'on' ? 'Θερμαίνει' : 'Σε αναμονή';
+      return [st, a.current_temperature != null && `χώρος ${fmt(a.current_temperature, 1)}°`].filter(Boolean).join(' · ');
+    },
+    /* Χειμώνας / Καλοκαίρι: αλλάζει σπάνια, μικρά εικονίδια δίπλα στο ✕ */
+    head: () => {
+      const a = card.st(id)?.attributes || {};
+      return (a.preset_modes || []).filter((m) => SEASON[String(m).toLowerCase()]).map((m) => {
+        const [label, icon] = SEASON[String(m).toLowerCase()];
+        return { icon, label, sel: a.preset_mode === m, tap: () => set('set_preset_mode', { preset_mode: m }) };
+      });
+    },
+    actions: () => { const off = card.val(id) === 'off'; return [{ label: off ? 'Άναμμα θέρμανσης' : 'Κλείσιμο θέρμανσης', icon: 'power_settings_new', pri: !off, tap: () => set('set_hvac_mode', { hvac_mode: off ? 'heat' : 'off' }) }]; },
+    render: (p) => {
+      const s = card.st(id), a = s?.attributes || {}, by = a.target_temp_step || 0.5;
+      const go = (dir) => () => set('set_temperature', { temperature: clamp(a.temperature + dir * by, a.min_temp ?? 10, a.max_temp ?? 30) });
+      if (a.temperature != null && s.state !== 'off') popStepper(popSection(p, 'Θερμοκρασία χώρου'), { text: `${fmt(a.temperature, by < 1 ? 1 : 0)}°`, dec: go(-1), inc: go(1) });
+      const modes = (a.hvac_modes || []).filter((m) => m === 'heat' || m === 'auto');
+      if (modes.length > 1 && s.state !== 'off') popSegment(popSection(p, 'Λειτουργία'), modes.map((m) => ({ label: m === 'heat' ? 'Χειροκίνητα' : 'Πρόγραμμα', sel: s.state === m, tap: () => set('set_hvac_mode', { hvac_mode: m }) })));
+      boilerFacts(card, p);
+    },
+  });
+}
+/* Ζεστό νερό: καρτέλα λέβητα (ΖΝΧ) και καρτέλα θερμοσίφωνα (χρονοδιακόπτης) */
+const DHW_MODES = { disabled: 'Κλειστή', 'time based': 'Με πρόγραμμα', 'always active': 'Πάντα' };
+function hotWaterPopup(card) {
+  const c = card._config, I = boilerIds(c.boiler), dhw = I.dhw;
+  const heaterOn = () => card.val(c.entity) === 'on';
+  openPopup(card, {
+    icon: 'water_heater', size: 'md', title: c.name || 'Ζεστό νερό', accent: () => c.color || '#d9573b',
+    tabs: [{ id: 'boiler', label: 'Λέβητας' }, { id: 'heater', label: 'Θερμοσίφωνας' }],
+    tab: heaterOn() ? 'heater' : 'boiler',
+    status: (tab) => {
+      if (tab === 'heater') { const l = card.minutesLeft(); return heaterOn() && l != null ? `Θερμοσίφωνας · ${Math.ceil(l)}′ απομένουν` : 'Θερμοσίφωνας · κλειστός'; }
+      return `Λέβητας · ${card.val(I.dhwFlame) === 'on' ? 'ζεσταίνει νερό τώρα' : 'σε αναμονή'}`;
+    },
+    actions: (tab) => {
+      if (tab !== 'heater') return [];
+      const on = heaterOn(), m = Math.round(card.num(c.duration_entity)) || 15;
+      return [{ label: on ? 'Σβήσιμο' : `Άναμμα για ${m}′`, icon: 'power_settings_new', pri: !on, tap: () => card.call('homeassistant', on ? 'turn_off' : 'turn_on', { entity_id: c.entity }) }];
+    },
+    render: (p, tab) => {
+      if (tab === 'heater') {
+        const on = heaterOn(), left = card.minutesLeft();
+        const cur = on && left != null ? Math.ceil(left) : Math.round(card.num(c.duration_entity)) || 15;
+        popStepper(popSection(p, on ? 'Υπόλοιπο' : 'Για πόση ώρα'), { text: `${cur}′`, dec: () => card.setMinutes(cur - 1, on), inc: () => card.setMinutes(cur + 1, on) });
+        const max = card.maxMin();
+        popSegment(popSection(p, 'Γρήγορα'), [5, 10, 15, 20, 30].filter((m) => m <= max).map((m) => ({ label: `${m}′`, sel: m === cur, tap: () => card.setMinutes(m, on) })));
+        return;
+      }
+      const s = card.st(dhw), a = s?.attributes || {};
+      if (!s) { popSection(p).append(el('p', 'grp', 'Δεν βρέθηκε ο λέβητας.')); return; }
+      const go = (dir) => () => card.call('water_heater', 'set_temperature', { entity_id: dhw, temperature: clamp(a.temperature + dir * (a.target_temp_step || 1), a.min_temp ?? 36, a.max_temp ?? 60) });
+      if (a.temperature != null) popStepper(popSection(p, 'Θερμοκρασία νερού'), { text: `${Math.round(a.temperature)}°`, dec: go(-1), inc: go(1) });
+      if (a.operation_list?.length) popSegment(popSection(p, 'Προθέρμανση'), a.operation_list.map((m) => ({ label: DHW_MODES[String(m).toLowerCase()] || m, sel: a.operation_mode === m, tap: () => card.call('water_heater', 'set_operation_mode', { entity_id: dhw, operation_mode: m }) })));
+      popSection(p).append(el('p', 'grp', 'Ζεστό νερό βγαίνει πάντα όταν ανοίγεις τη βρύση. Η προθέρμανση το φέρνει απλώς πιο γρήγορα.'));
+      const g = card.num(I.gasDhw);
+      if (!isNaN(g)) popFacts(popSection(p), [['Αέριο για νερό σήμερα', `${fmt(g, 1)} kWh`, 'local_fire_department']]);
+    },
+  });
+}
+
 function appliancePopup(card) {
   const c = card._config;
   const p = openPopup(card, {
@@ -3722,6 +3811,7 @@ class WallTileCard extends Wall2Card {
       ['humidity_entity', 'Υγρασία χώρου (για αφυγραντήρα)', ent('sensor')],
       ['switch_entity', 'Αφυγραντήρας: διακόπτης συμπιεστή (για «Ξεκινά» / «Γέμισε»)', ent('switch')],
       ['room_entity', 'Αφυγραντήρας: επιλογή δωματίου (select)', ent(['select', 'input_select'])],
+      ['boiler', 'Λέβητας: πρόθεμα entities (π.χ. boiler → climate.boiler, sensor.boiler_pressure)', TEXT],
       ['toggle_entity', 'Το ⏻ ανάβει άλλο entity (π.χ. πρίζα του καθαριστή)', ent(['switch', 'input_boolean', 'fan'])],
       ['usage_entity', 'Κατανάλωση W μόνο για το popup', ent('sensor')],
       ['attention_entity', 'Θέλει προσοχή: entity (προαιρετικό)', ANY],
@@ -3736,7 +3826,7 @@ class WallTileCard extends Wall2Card {
     const c = this._config;
     const wd = c.washdata ? ['state', 'program', 'progress', 'time_remaining', 'elapsed_time', 'total_duration', 'current_power'].map((k) => `sensor.${c.washdata}_${k}`) : [];
     return [...wd, c.cycle_energy_entity, c.entity, c.value_entity, c.secondary_entity, c.power_entity, c.remaining_entity, c.total_entity, c.progress_entity,
-      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity, c.toggle_entity, c.usage_entity, c.room_entity, ...(c.energy_entities || [])];
+      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity, c.toggle_entity, c.usage_entity, c.room_entity, ...(c.energy_entities || []), ...(c.boiler ? Object.values(boilerIds(c.boiler)) : [])];
   }
   template() {
     return `<div class="card"><div class="nm"></div><div class="sb"></div><button class="ms fill pw" aria-label="On/Off">power_settings_new</button>
@@ -3761,7 +3851,9 @@ class WallTileCard extends Wall2Card {
     if (this._config.appliance) return appliancePopup(this);
     if (d === 'vacuum') return vacuumPopup(this);
     if (c.printer || /_print_status$/.test(c.entity)) return printerPopup(this);
+    if (this.timer() && c.boiler) return hotWaterPopup(this);
     if (this.timer()) return this.timerPopup();
+    if (d === 'climate' && c.boiler) return boilerPopup(this);
     if (d === 'climate') return climatePopup(this);
     if (d === 'light') return lightPopup(this);
     if (d === 'humidifier') return dehumidifierPopup(this);
@@ -3854,6 +3946,7 @@ class WallTileCard extends Wall2Card {
     const w = this.num(c.power_entity);
     let on = ok && !OFFS.includes(st);
     if (d === 'climate') on = ok && st !== 'off';
+    if (d === 'climate' && c.boiler) { const I = boilerIds(c.boiler); on = ok && st !== 'off' && this.val(I.flame) === 'on' && this.val(I.heatReq) !== 'off'; }
     if (!isNaN(w)) on = on && w > 5;
     if (d === 'input_select' || d === 'sensor') on = ok && !OFFS.includes(st.toLowerCase()) && !DONE.includes(st.toLowerCase()) && st !== '0';
     const ap = c.appliance ? applianceInfo(this) : null;
@@ -3904,7 +3997,7 @@ class WallTileCard extends Wall2Card {
     this.$('.ico').textContent = att ? 'check' : icon;
     this.$('.nm').textContent = c.name || a.friendly_name || id;
     const pwMode = c.power_button || (['climate', 'humidifier', 'fan', 'vacuum', 'switch', 'light', 'input_boolean'].includes(d) ? 'show' : 'hide');
-    this.$('.pw').hidden = pwMode === 'hide' && !att && !c.toggle_entity;
+    this.$('.pw').hidden = (pwMode === 'hide' && !att && !c.toggle_entity) || (c.boiler && this.timer() && st !== 'on' && !att);
     this.$('.pw').textContent = att ? 'check' : d === 'vacuum' ? (st === 'cleaning' ? 'pause' : 'play_arrow') : 'power_settings_new';
 
     const held = this._hold && Date.now() < this._hold.until;
@@ -3937,6 +4030,11 @@ class WallTileCard extends Wall2Card {
       v = VAC[st] || st; sub = a.battery_level != null ? `μπαταρία ${a.battery_level}%` : '';
     } else if (d === 'input_number' || d === 'number') {
       v = `${st}<small> ${a.unit_of_measurement || ''}</small>`; steps = true;
+    } else if (this.timer() && c.boiler && !on && !held) {
+      const I = boilerIds(c.boiler), w = this.st(I.dhw)?.attributes || {}, hot = this.val(I.dhwFlame) === 'on';
+      v = w.temperature != null ? `${Math.round(w.temperature)}°` : '—';
+      sub = hot ? 'ζεσταίνει τώρα' : 'λέβητας';
+      on = hot; card.classList.toggle('on', hot);
     } else if (this.timer()) {
       const hv = held ? this._hold.v : null;
       if (on && left != null) v = `${hv ?? Math.ceil(left)}′<small> απομένουν</small>`;
