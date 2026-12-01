@@ -3439,7 +3439,7 @@ function popZones(parent, zones, line) {
   parent.append(bar, lg);
 }
 /* Κλίμακα lo–hi με χρωματιστές ζώνες ([έως, χρώμα]), γραμμή ορίου και δείκτη της τωρινής τιμής */
-function popGauge(parent, value, { lo, hi, bands, line, marks = [] }) {
+function popGauge(parent, value, { lo, hi, bands, line, marks = [], unit = '°' }) {
   const w = el('div', 'gz'), sc = el('div', 'gzs'), pos = (v) => (100 * (clamp(v, lo, hi) - lo)) / (hi - lo);
   let from = lo;
   bands.forEach(([to, c]) => {
@@ -3449,7 +3449,7 @@ function popGauge(parent, value, { lo, hi, bands, line, marks = [] }) {
   });
   if (line != null) { const m = el('em'); m.style.left = `${pos(line)}%`; w.append(m); }
   if (value != null) { const b = el('b'); b.style.left = `${pos(value)}%`; w.append(b); }
-  marks.forEach((v) => { const s = el('span', '', `${v}°`); s.style.left = `${pos(v)}%`; sc.append(s); });
+  marks.forEach((v) => { const s = el('span', '', `${fmt(v, Number.isInteger(v) ? 0 : 1)}${unit}`); s.style.left = `${pos(v)}%`; sc.append(s); });
   parent.append(w, sc);
 }
 const goPage = (path) => { activePopup?.close(); history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
@@ -3669,6 +3669,11 @@ function boilerFacts(card, p) {
 const BI_DEW = 55;                 // σημείο δρόσου καυσαερίων φυσικού αερίου, ενδεικτικά
 const BI_ZONES = [[45, '≤45°', 'oklch(0.6 0.13 150)'], [50, '45–50°', 'oklch(0.73 0.14 128)'], [55, '50–55°', 'oklch(0.8 0.14 88)'],
   [60, '55–60°', 'oklch(0.7 0.15 55)'], [Infinity, '>60°', 'oklch(0.6 0.17 32)']];
+const BI_C = { good: 'oklch(0.6 0.13 150)', ok: 'oklch(0.73 0.14 128)', mid: 'oklch(0.8 0.14 88)', warn: 'oklch(0.7 0.15 55)', bad: 'oklch(0.6 0.17 32)' };
+/* Στόχοι ΔT (προσαγωγή − επιστροφή) για καλοριφέρ: ενδεικτικά, εξαρτώνται από παροχή, φορτίο και σχεδίαση */
+const BI_DT_BANDS = [[5, BI_C.mid], [10, BI_C.ok], [20, BI_C.good], [25, BI_C.mid], [30, BI_C.warn]];
+/* Πίεση κυκλώματος: εγχειρίδιο Ariston Clas One με κρύο λέβητα 0,6–1,5 bar (γέμισμα ως 1,5)· ζεστό ανεβαίνει λίγο· βαλβίδα ασφαλείας 3 bar */
+const BI_P_BANDS = [[0.6, BI_C.bad], [1.0, BI_C.mid], [1.5, BI_C.good], [2.5, BI_C.ok], [3, BI_C.bad]];
 const BI_SETTLE_MS = 6 * 60000;    // μετά την ανάφλεξη το νερό χρειάζεται λίγα λεπτά για να σταθεροποιηθεί
 const BI_IDLE_MS = 180000;         // η καρτέλα Ανάλυση διαβάζεται, μένει ανοιχτή 3′
 const biCache = new Map();
@@ -3753,6 +3758,8 @@ function boilerInsights(card, a, mon, days) {
     } else {
       const rows = [['Τι μετράμε', `Πόσο ζεστό γυρίζει το νερό από τα καλοριφέρ στον λέβητα όσο καίει για θέρμανση. Κάτω από ~${BI_DEW}° ο λέβητας «συμπυκνώνει»: παίρνει επιπλέον θερμότητα από τα καυσαέρια.`],
         ['Στοιχεία', `Μέση επιστροφή ${fmt(a.avg, 0)}°, κάτω από ${BI_DEW}° το ${pcText(u55)} του χρόνου, σε ${fmt(a.sampledH, 1)} ώρες καύσης`],
+        ['Στόχος', `Όσο περισσότερος χρόνος κάτω από ${BI_DEW}°, τόσο καλύτερα· ιδανικά το 80% του χρόνου θέρμανσης κάτω από 50°.`],
+        ['Πηγή', 'Το σημείο δρόσου των καυσαερίων φυσικού αερίου είναι περίπου 53–56° (Bosch, GSA) και εξαρτάται από την καύση, γι\' αυτό το όριο είναι ενδεικτικό.'],
         ['Αξιοπιστία', biConfidence(a.sampledH)], ['Περίοδος', per]];
       const gap = s.comfort_gap_24h, ft = s.flow_target;
       if (u50 >= 0.8) add('cond', 'ok', 'Πολύ καλή συμπύκνωση', `Το νερό γυρίζει κάτω από 50° στο ${pcText(u50)} του χρόνου θέρμανσης. Ο λέβητας δουλεύει οικονομικά.`, [...rows, ['Τι μπορείς να κάνεις', 'Τίποτα. Συνέχισε έτσι.']]);
@@ -3767,18 +3774,26 @@ function boilerInsights(card, a, mon, days) {
   }
   if (at.heating_ineffective) add('ineff', 'warn', 'Καίει αλλά το σπίτι δεν ζεσταίνεται', 'Στον τελευταίο έλεγχο ο λέβητας έκαιγε, αλλά η θερμοκρασία του σπιτιού δεν ανέβηκε.', [['Πιθανές αιτίες', 'Ανοιχτά παράθυρα, αέρας στα καλοριφέρ, κλειστές βάνες ή πολύ χαμηλή θερμοκρασία νερού.']]);
   const pr = at.pressure, pmin = at.thresholds?.pressure_min ?? 1;
-  if (pr != null && at.pressure_problem) add('press', 'warn', pr < pmin ? 'Χαμηλή πίεση νερού' : 'Υψηλή πίεση νερού', `Η πίεση είναι ${fmt(pr, 1)} bar. Κανονικά είναι περίπου 1–2 bar.`,
-    [['Τι μπορείς να κάνεις', pr < pmin ? 'Συμπλήρωσε νερό ως περίπου 1,5 bar με κρύο λέβητα (οδηγίες στο εγχειρίδιο) ή ζήτα βοήθεια από τεχνικό.' : 'Ζήτα από τεχνικό να ελέγξει το δοχείο διαστολής.']]);
+  if (pr != null && at.pressure_problem) add('press', 'warn', pr < pmin ? 'Χαμηλή πίεση νερού' : 'Υψηλή πίεση νερού', `Η πίεση είναι ${fmt(pr, 1)} bar. Με κρύο λέβητα το εγχειρίδιο δίνει 0,6–1,5 bar· όταν ζεσταίνεται ανεβαίνει λίγο.`,
+    [['Τι μπορείς να κάνεις', pr < pmin ? 'Συμπλήρωσε νερό με κρύο λέβητα ως 1,5 bar (οδηγίες στο εγχειρίδιο). Αν η πίεση πέφτει ξανά, ζήτα έλεγχο για διαρροή.' : 'Ζήτα από τεχνικό να ελέγξει το δοχείο διαστολής και την πλήρωση. Η βαλβίδα ασφαλείας ανοίγει στα 3 bar.'],
+      ['Πηγή', 'Εγχειρίδιο Ariston Clas One: πίεση με κρύο σύστημα 0,6–1,5 bar, σφάλμα 108 για χαμηλή πίεση. Ο αριθμός όπου εμφανίζεται το σφάλμα δεν δίνεται επίσημα.']]);
   if (s.pressure_change_7d != null && s.pressure_change_7d <= -0.2) add('leak', 'warn', 'Η πίεση πέφτει σιγά σιγά', `${fmt(s.pressure_change_7d, 1)} bar την τελευταία εβδομάδα.`,
     [['Τι σημαίνει', 'Μπορεί να υπάρχει μικρή διαρροή νερού στο κύκλωμα.'], ['Τι μπορείς να κάνεις', 'Κοίτα για υγρασία κάτω από καλοριφέρ και βάνες. Αν συνεχιστεί, ρώτα τεχνικό.']]);
   if ((s.short_cycles_today ?? 0) >= 3 || at.short_cycling) add('cyc', 'info', 'Ανάβει και σβήνει συχνά', `${s.short_cycles_today ?? 0} σύντομοι κύκλοι σήμερα: ξανανάβει σε λιγότερο από ${at.thresholds?.short_cycle_min ?? 10}′.`,
-    [['Τι σημαίνει', 'Πολλά σύντομα ανάμματα φθείρουν τον λέβητα και ρίχνουν την απόδοση.'], ['Αξιοπιστία', 'Χαμηλή: οι μετρήσεις έρχονται ανά λίγα λεπτά, οπότε μερικοί κύκλοι χάνονται ή φαίνονται λάθος.'], ['Τι μπορείς να κάνεις', 'Αν επιμένει για αρκετές ημέρες, αξίζει να το δει τεχνικός.']]);
+    [['Τι σημαίνει', 'Πολλά σύντομα ανάμματα φθείρουν τον λέβητα και ρίχνουν την απόδοση: σε κάθε σβήσιμο χάνεται θερμότητα και η συμπύκνωση δεν προλαβαίνει να ξεκινήσει.'],
+      ['Γιατί συμβαίνει', 'Ο λέβητας δεν κατεβαίνει κάτω από περίπου 3,4 kW (στοιχεία Ariston για το Clas One 24). Όταν το σπίτι χρειάζεται λιγότερη θερμότητα, π.χ. με ήπιο καιρό ή υψηλό στόχο νερού, ανάβει και σβήνει.'],
+      ['Στόχος', 'Ιδανικά κύκλοι πάνω από 10′ και λίγες εκκινήσεις ανά ώρα. Δεν υπάρχει επίσημο όριο: συνήθως θεωρείται πρόβλημα πάνω από 3–6 εκκινήσεις την ώρα.'],
+      ['Αξιοπιστία', 'Χαμηλή: οι μετρήσεις έρχονται ανά λίγα λεπτά, οπότε μερικοί κύκλοι χάνονται ή φαίνονται λάθος.'],
+      ['Τι μπορείς να κάνεις', 'Χαμηλότερη θερμοκρασία νερού ή το AUTO μακραίνουν συνήθως τους κύκλους. Ο τεχνικός μπορεί επίσης να ορίσει καθυστέρηση αντι-κύκλου (έως 7′).']]);
   const cv = BI_COMFORT[s.comfort_verdict];
-  if (cv) add('comfort', cv[0], cv[1], cv[2], [['Τι μπορείς να κάνεις', cv[3]], ['Αξιοπιστία', BI_LEVEL[s.comfort_confidence] || (s.comfort_confidence != null ? String(s.comfort_confidence) : null)]]);
+  if (cv) add('comfort', cv[0], cv[1], cv[2], [['Τι μπορείς να κάνεις', cv[3]],
+    cv[0] === 'ok' ? null : ['Πώς', 'Άλλαξε ένα πράγμα τη φορά, με μικρά βήματα (κλίση ±0,1–0,2 ή μετατόπιση ±1–2°), και περίμενε 2–3 ημέρες πριν κρίνεις. Στη ρύθμιση του λέβητα η κλίση για καλοριφέρ κυμαίνεται 1,0–3,5 και η μετατόπιση ±14.'],
+    cv[0] === 'ok' ? null : ['Πηγή', 'Οδηγίες Ariston: αν το δωμάτιο κρυώνει με το κρύο, πιο απότομη κλίση· αν ζεσταίνεται υπερβολικά, πιο ήπια· μετά μετατόπιση πάνω ή κάτω. Μπορεί να χρειαστούν αρκετές προσαρμογές.'],
+    ['Αξιοπιστία', BI_LEVEL[s.comfort_confidence] || (s.comfort_confidence != null ? String(s.comfort_confidence) : null)]]);
   if (s.recommended_flow_at_0 != null) add('rec', 'info', 'Προτεινόμενη θερμοκρασία νερού', `Για να κρατά το σπίτι τον στόχο αρκεί νερό περίπου ${Math.round(s.recommended_flow_at_0)}° όταν έξω κάνει 0°.`,
     [['Σύγκριση', s.flow_target != null ? `Τώρα ο λέβητας στοχεύει ${Math.round(s.flow_target)}°` : null], ['Κλίση καμπύλης', s.recommended_curve_slope != null ? fmt(s.recommended_curve_slope, 2) : null]]);
   if (at.regulation_mode === 'fixed') add('mode', 'info', 'Σταθερή θερμοκρασία νερού', `Ο λέβητας ζεσταίνει το νερό των καλοριφέρ πάντα ${s.flow_target != null ? `στους ${Math.round(s.flow_target)}°` : 'στην ίδια θερμοκρασία'}, όποιος κι αν είναι ο καιρός.`,
-    [['Τι μπορείς να κάνεις', 'Με το AUTO ο λέβητας χαμηλώνει μόνος του το νερό όταν δεν κάνει πολύ κρύο έξω, και συνήθως καίει λιγότερο.']]);
+    [['Τι μπορείς να κάνεις', 'Με το AUTO ο λέβητας χαμηλώνει μόνος του το νερό όταν δεν κάνει πολύ κρύο έξω, και συνήθως καίει λιγότερο και συμπυκνώνει περισσότερο.'], ['Αξιοπιστία', 'Η καρτέλα θα συγκρίνει πραγματικά τις δύο ρυθμίσεις μόνο όταν υπάρχουν ημέρες και με τις δύο.']]);
   else if (at.regulation_mode === 'weather_compensation') add('mode', 'ok', 'Αυτόματη ρύθμιση (AUTO)', 'Ο λέβητας προσαρμόζει μόνος του τη θερμοκρασία του νερού στον καιρό.',
     [['Παρατηρούμενη καμπύλη', s.curve_slope != null ? `Το νερό ανεβαίνει ${fmt(s.curve_slope, 1)}° για κάθε 1° πιο κρύο έξω` : null]]);
   const order = { warn: 0, info: 1, ok: 2, wait: 3 };
@@ -3788,7 +3803,7 @@ const dtText = (v) => (v < 5 ? 'πολύ μικρή' : v < 10 ? 'μικρή' : v
 function boilerInsightsTab(card, p) {
   const I = boilerIds(card._config.boiler), mon = card.st(boilerMonitor(card)), at = mon?.attributes || {}, s = at.stats || {};
   const open = (card._biOpen ??= new Set()), days = card._biDays || 1, hit = biCache.get(`${card._config.boiler}:${days}`);
-  popSegment(popSection(p), [[1, '24 ώρες'], [7, '7 ημέρες']].map(([d, label]) => ({ label, sel: d === days, tap: () => { card._biDays = d; p.refresh(); } })));
+  popChips(popSection(p), [[1, '24 ώρες'], [7, '7 ημέρες']].map(([d, label]) => ({ label, sel: d === days, tap: () => { card._biDays = d; p.refresh(); } })));
   if ((!hit || Date.now() - hit.at > HISTORY_TTL) && !card._biLoad) {
     card._biLoad = boilerAnalysis(card, days).finally(() => { card._biLoad = null; if (p.body.isConnected) p.refresh(); });
   }
@@ -3809,6 +3824,10 @@ function boilerInsightsTab(card, p) {
   }
 
   const fl = card.num(I.flow), sp = card.num(I.setpoint), dtNow = !isNaN(fl) && !isNaN(ret) && burning ? fl - ret : null;
+  const dtShow = dtNow ?? a?.dt;
+  const hw = popSectionInfo(p, 'Διαφορά θερμοκρασίας (ΔT)', 'Η διαφορά ανάμεσα στο νερό που φεύγει και σε αυτό που γυρίζει. Δείχνει πόση θερμότητα άφησαν τα καλοριφέρ στο σπίτι. Για καλοριφέρ το συνηθισμένο είναι 10–20°. Πολύ μικρή: μικρή ανάγκη ή γρήγορη κυκλοφορία. Πολύ μεγάλη: το νερό κυκλοφορεί αργά. Τα όρια είναι ενδεικτικά.', open, 'dtg');
+  popGauge(hw, dtShow ?? null, { lo: 0, hi: 30, bands: BI_DT_BANDS, marks: [0, 5, 10, 20, 25, 30] });
+  hw.append(el('p', 'small', dtShow == null ? 'Η διαφορά μετριέται όσο καίει' : `${dtNow != null ? 'Τώρα' : 'Μέση'} ${fmt(dtShow, 0)}° · ${dtText(dtShow)}`));
   popFacts(popSectionInfo(p, 'Νερό καλοριφέρ', 'Προσαγωγή είναι το νερό που φεύγει από τον λέβητα προς τα καλοριφέρ, επιστροφή αυτό που γυρίζει. Η διαφορά τους (ΔT) δείχνει πόση θερμότητα άφησαν τα καλοριφέρ στο σπίτι. Για καλοριφέρ συνήθως είναι 10–20°. Πολύ μικρή διαφορά: μικρή ανάγκη ή γρήγορη κυκλοφορία. Πολύ μεγάλη: το νερό κυκλοφορεί αργά.', open, 'dt'), [
     ['Προσαγωγή τώρα', isNaN(fl) ? null : `${Math.round(fl)}°`, 'arrow_upward'],
     ['Στόχος νερού', isNaN(sp) || !burning ? (s.flow_target != null ? `${Math.round(s.flow_target)}°` : null) : `${Math.round(sp)}°`, 'flag'],
@@ -3817,6 +3836,11 @@ function boilerInsightsTab(card, p) {
     ['Απόκλιση από στόχο', s.flow_deviation != null ? `${s.flow_deviation > 0 ? '+' : ''}${fmt(s.flow_deviation, 1)}°` : null, 'swap_vert'],
     ['Ρύθμιση', at.regulation_mode === 'fixed' ? 'Σταθερή' : at.regulation_mode === 'weather_compensation' ? 'AUTO' : null, 'tune'],
   ]);
+
+  const pr = card.num(I.pressure), pc = s.pressure_change_7d;
+  const prs = popSectionInfo(p, 'Πίεση νερού', 'Το νερό των καλοριφέρ είναι κλειστό κύκλωμα και η πίεση πρέπει να μένει σταθερή. Με κρύο λέβητα το εγχειρίδιο δίνει 0,6–1,5 bar. Όταν ζεσταίνεται ανεβαίνει λίγο, οπότε η τιμή με ζεστό νερό δεν είναι άμεσα συγκρίσιμη. Αν πέφτει συνέχεια, μπορεί να υπάρχει διαρροή.', open, 'prs');
+  popGauge(prs, isNaN(pr) ? null : pr, { lo: 0, hi: 3, bands: BI_P_BANDS, marks: [0, 0.6, 1.5, 2.5, 3], unit: '' });
+  prs.append(el('p', 'small', isNaN(pr) ? 'Πίεση: μη διαθέσιμη' : `Τώρα ${fmt(pr, 1)} bar${pc != null ? ` · την τελευταία εβδομάδα ${pc > 0 ? '+' : ''}${fmt(pc, 1)} bar` : ''}`));
 
   const burner = popSectionInfo(p, 'Καυστήρας', 'Κάθε φορά που ανάβει η φλόγα είναι ένας κύκλος. Λίγοι και μεγάλοι κύκλοι είναι καλύτεροι από πολλούς σύντομους. Οι μετρήσεις έρχονται ανά λίγα λεπτά, οπότε πολύ σύντομοι κύκλοι μπορεί να μη φαίνονται.', open, 'burn');
   popFacts(burner, [['Κύκλοι σήμερα', s.cycles_today != null ? String(s.cycles_today) : null, 'repeat'],
