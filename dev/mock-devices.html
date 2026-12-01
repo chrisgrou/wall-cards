@@ -1,0 +1,74 @@
+<!doctype html><meta charset="utf-8"><title>device tiles</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=block">
+<style>
+:root{--ink:#1c2228;--mut:#5b6670}
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#5d636a;font-family:Manrope,sans-serif;color:var(--ink);zoom:.8}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga'}
+.fill{font-variation-settings:'FILL' 1}
+.cap{color:#fff;font:800 18px Manrope;margin:22px 0 4px 4px}.sub{color:#d6dbe0;font:500 14px Manrope;margin:0 0 10px 4px}
+.row{display:grid;grid-template-columns:repeat(7,170px);gap:14px;padding:18px;background:#eef1f4;border-radius:24px;width:max-content}
+.t{position:relative;height:190px;border-radius:22px;background:#fff;padding:14px;display:flex;flex-direction:column;box-shadow:0 1px 3px rgba(0,0,0,.05),0 6px 16px rgba(40,50,60,.05);overflow:hidden}
+.t .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.t .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:#eef1f4;color:#7a858f}
+.t .pw{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:24px;color:#9aa4ad}
+.t .nm{margin-top:auto;font:700 15px Manrope;color:var(--mut)}
+.t .v{font:800 34px Manrope;letter-spacing:-1px;line-height:1.05}
+.t .v small{font:700 15px Manrope;color:var(--mut);letter-spacing:0}
+.t .s{font:600 13px Manrope;color:var(--mut);margin-top:2px}
+.ctl{display:flex;gap:6px;margin-top:8px}
+.ctl b{flex:1;height:36px;border-radius:12px;background:#eef1f4;display:grid;place-items:center;font-size:22px;font-weight:400}
+.bar{height:6px;border-radius:3px;background:#e1e6eb;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px;background:var(--a)}
+/* A: απαλή απόχρωση όταν λειτουργεί */
+.A .on{background:linear-gradient(160deg,#fff 35%,var(--tint))}
+.A .on .ic{background:var(--a);color:#fff}.A .on .pw{color:var(--a)}
+/* B: γεμάτο χρώμα όταν λειτουργεί */
+.B .on{background:var(--a);color:#fff}.B .on .ic{background:rgba(255,255,255,.2);color:#fff}.B .on .pw{color:#fff;background:rgba(255,255,255,.18)}
+.B .on .nm,.B .on .s,.B .on .v small{color:rgba(255,255,255,.85)}.B .on .ctl b{background:rgba(255,255,255,.2)}.B .on .bar{background:rgba(255,255,255,.3)}.B .on .bar i{background:#fff}
+/* C: δαχτυλίδι κατάστασης, χωρίς γέμισμα */
+.C .t{align-items:center;text-align:center}
+.C .hd{position:absolute;right:10px;top:10px}.C .hd .ic{display:none}
+.C .ring{width:92px;height:92px;border-radius:50%;margin-top:6px;display:grid;place-items:center;background:conic-gradient(var(--a) var(--p,0%),#e9edf0 0);}
+.C .ring>div{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.C .ring .ms{font-size:34px;color:#9aa4ad}.C .on .ring .ms{color:var(--a)}
+.C .off .ring{background:#e9edf0}
+.C .nm{margin-top:8px}.C .v{font-size:24px}
+.ac{--a:#e0702a;--tint:#fde3cc}.bo{--a:#e0702a;--tint:#fde3cc}.wh{--a:#d9573b;--tint:#fbdcd3}.pu{--a:#3d8fe6;--tint:#dbe9fb}.wa{--a:#2f9a76;--tint:#d6efe5}.dr{--a:#c98a1e;--tint:#f7e7c6}.de{--a:#3d8fe6;--tint:#dbe9fb}
+</style>
+<body>
+
+<div class="cap">Α · Πλακίδιο με απαλή απόχρωση όταν λειτουργεί</div>
+<div class="sub">Λευκό όταν είναι σβηστό, ζεστή ή ψυχρή απόχρωση και χρωματιστό εικονίδιο όταν δουλεύει. Ήσυχο, ταιριάζει με τη sidebar.</div>
+<div class="row A">
+ <div class="t ac on"><div class="hd"><div class="ic ms fill">heat</div><div class="pw ms">power_settings_new</div></div><div class="nm">Κλιματιστικό</div><div class="v">22°</div><div class="ctl"><b>−</b><b>+</b></div></div>
+ <div class="t bo"><div class="hd"><div class="ic ms fill">local_fire_department</div><div class="pw ms">power_settings_new</div></div><div class="nm">Λέβητας</div><div class="v">21°<small> σβηστός</small></div><div class="ctl"><b>−</b><b>+</b></div></div>
+ <div class="t wh on"><div class="hd"><div class="ic ms fill">water_heater</div><div class="pw ms">power_settings_new</div></div><div class="nm">Θερμοσίφωνας</div><div class="v">9′<small> απομένουν</small></div><div class="bar"><i style="width:40%"></i></div></div>
+ <div class="t pu"><div class="hd"><div class="ic ms fill">air_purifier</div><div class="pw ms">power_settings_new</div></div><div class="nm">Καθαριστής</div><div class="v"><small>σβηστός</small></div><div class="s">PM2.5 · 8</div></div>
+ <div class="t wa on"><div class="hd"><div class="ic ms fill">local_laundry_service</div></div><div class="nm">Πλυντήριο</div><div class="v">0:42</div><div class="s">Cotton 40° · 18:49</div><div class="bar"><i style="width:65%"></i></div></div>
+ <div class="t dr"><div class="hd"><div class="ic ms fill">local_laundry_service</div></div><div class="nm">Στεγνωτήριο</div><div class="v"><small>έτοιμο</small></div><div class="s">τελείωσε 16:20</div></div>
+ <div class="t de on"><div class="hd"><div class="ic ms fill">humidity_low</div><div class="pw ms">power_settings_new</div></div><div class="nm">Αφυγραντήρας</div><div class="v">66%<small> → 55</small></div><div class="ctl"><b>−</b><b>+</b></div></div>
+</div>
+
+<div class="cap">Β · Γεμάτο χρώμα όταν λειτουργεί</div>
+<div class="sub">Ό,τι δουλεύει γίνεται συμπαγές χρώμα με λευκά γράμματα. Φαίνεται από την άλλη άκρη του δωματίου, πιο «φωνακλάδικο».</div>
+<div class="row B">
+ <div class="t ac on"><div class="hd"><div class="ic ms fill">heat</div><div class="pw ms">power_settings_new</div></div><div class="nm">Κλιματιστικό</div><div class="v">22°</div><div class="ctl"><b>−</b><b>+</b></div></div>
+ <div class="t bo"><div class="hd"><div class="ic ms fill">local_fire_department</div><div class="pw ms">power_settings_new</div></div><div class="nm">Λέβητας</div><div class="v">21°<small> σβηστός</small></div><div class="ctl"><b>−</b><b>+</b></div></div>
+ <div class="t wh on"><div class="hd"><div class="ic ms fill">water_heater</div><div class="pw ms">power_settings_new</div></div><div class="nm">Θερμοσίφωνας</div><div class="v">9′<small> απομένουν</small></div><div class="bar"><i style="width:40%"></i></div></div>
+ <div class="t pu"><div class="hd"><div class="ic ms fill">air_purifier</div><div class="pw ms">power_settings_new</div></div><div class="nm">Καθαριστής</div><div class="v"><small>σβηστός</small></div><div class="s">PM2.5 · 8</div></div>
+ <div class="t wa on"><div class="hd"><div class="ic ms fill">local_laundry_service</div></div><div class="nm">Πλυντήριο</div><div class="v">0:42</div><div class="s">Cotton 40° · 18:49</div><div class="bar"><i style="width:65%"></i></div></div>
+ <div class="t dr"><div class="hd"><div class="ic ms fill">local_laundry_service</div></div><div class="nm">Στεγνωτήριο</div><div class="v"><small>έτοιμο</small></div><div class="s">τελείωσε 16:20</div></div>
+ <div class="t de on"><div class="hd"><div class="ic ms fill">humidity_low</div><div class="pw ms">power_settings_new</div></div><div class="nm">Αφυγραντήρας</div><div class="v">66%<small> → 55</small></div><div class="ctl"><b>−</b><b>+</b></div></div>
+</div>
+
+<div class="cap">Γ · Δαχτυλίδι κατάστασης</div>
+<div class="sub">Κάθε συσκευή είναι ένα εικονίδιο μέσα σε δαχτυλίδι που γεμίζει (πρόοδος, χρόνος, ένταση). Πολύ καθαρό, ο έλεγχος (−/+) γίνεται στο popup.</div>
+<div class="row C">
+ <div class="t ac on"><div class="hd"><div class="pw ms" style="color:#e0702a">power_settings_new</div></div><div class="ring" style="--p:70%"><div><span class="ms fill">heat</span></div></div><div class="nm">Κλιματιστικό</div><div class="v">22°</div></div>
+ <div class="t bo off"><div class="hd"><div class="pw ms">power_settings_new</div></div><div class="ring"><div><span class="ms fill">local_fire_department</span></div></div><div class="nm">Λέβητας</div><div class="v" style="color:#9aa4ad">21°</div></div>
+ <div class="t wh on"><div class="hd"><div class="pw ms" style="color:#d9573b">power_settings_new</div></div><div class="ring" style="--p:40%"><div><span class="ms fill">water_heater</span></div></div><div class="nm">Θερμοσίφωνας</div><div class="v">9′</div></div>
+ <div class="t pu off"><div class="hd"><div class="pw ms">power_settings_new</div></div><div class="ring"><div><span class="ms fill">air_purifier</span></div></div><div class="nm">Καθαριστής</div><div class="v" style="color:#9aa4ad">—</div></div>
+ <div class="t wa on"><div class="ring" style="--p:65%"><div><span class="ms fill">local_laundry_service</span></div></div><div class="nm">Πλυντήριο</div><div class="v">0:42</div></div>
+ <div class="t dr off"><div class="ring" style="--p:100%;background:conic-gradient(#c98a1e 100%,#e9edf0 0)"><div><span class="ms fill" style="color:#c98a1e">check</span></div></div><div class="nm">Στεγνωτήριο</div><div class="v">έτοιμο</div></div>
+ <div class="t de on"><div class="hd"><div class="pw ms" style="color:#3d8fe6">power_settings_new</div></div><div class="ring" style="--p:66%"><div><span class="ms fill">humidity_low</span></div></div><div class="nm">Αφυγραντήρας</div><div class="v">66%</div></div>
+</div>
+</body>

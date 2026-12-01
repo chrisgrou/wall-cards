@@ -1,0 +1,105 @@
+<!doctype html><meta charset="utf-8"><title>layout patterns</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=block">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#5d636a;font-family:Manrope,sans-serif;display:grid;grid-template-columns:repeat(2,660px);gap:26px 22px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga'}
+.t{color:#fff;font:800 17px Manrope;margin:0 0 3px 4px}.d{color:#d6dbe0;font:500 13px Manrope;margin:0 0 8px 4px;min-height:34px}
+.s{position:relative;width:660px;height:440px;border-radius:18px;background:#eef1f4;overflow:hidden;display:grid;gap:8px;padding:10px}
+.b{background:#fff;border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.06);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;font:700 12px Manrope;color:#5b6670;text-align:center;padding:4px;position:relative;overflow:hidden}
+.b .ms{font-size:22px;color:#9aa4ad}
+.dk{background:#1f2a33;color:#cfd8df}.dk .ms{color:#8fa3b3}
+.ac{background:#e7f0fb}.wa{background:#fdf0e0}.gr{background:#e3f1e8}.ye{background:#fff4d6}
+.g{display:grid;gap:8px}
+.l{font:800 11px Manrope;color:#8a949d;letter-spacing:.5px}
+</style>
+<body style="zoom:.78">
+
+<!-- 1 -->
+<div><div class="t">1 · Πλαϊνή ράγα + δωμάτια</div><div class="d">Κάθετη μπάρα αριστερά (ώρα, χαιρετισμός, τι είναι αναμμένο, πλοήγηση). Κύριος χώρος: πλέγμα δωματίων, που ανοίγουν σε popup. Το πιο συχνό μοτίβο στα tablets.</div>
+<div class="s" style="grid-template-columns:150px 1fr">
+ <div class="b dk" style="justify-content:flex-start;padding:14px 8px;gap:10px"><b style="font-size:24px;color:#fff">18:07</b>Καλησπέρα<div class="l" style="margin-top:8px">ΑΝΑΜΜΕΝΑ</div>Φως σαλονιού<br>Πλυντήριο 0:42<div style="margin-top:auto;display:grid;gap:10px"><span class="ms">home</span><span class="ms">meeting_room</span><span class="ms">bolt</span><span class="ms">videocam</span></div></div>
+ <div class="g" style="grid-template-rows:60px 1fr">
+  <div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="b">Καιρός</div><div class="b">Μέσα 21°</div><div class="b">Chris · Έρχεται</div><div class="b">Ιωάννα · Σπίτι</div></div>
+  <div class="g" style="grid-template-columns:repeat(3,1fr)"><div class="b ye"><span class="ms">chair</span>Σαλόνι<br>21,6° · 1 φως</div><div class="b"><span class="ms">bed</span>Υπνοδωμάτιο</div><div class="b"><span class="ms">kitchen</span>Κουζίνα</div><div class="b"><span class="ms">bathtub</span>Μπάνιο</div><div class="b"><span class="ms">child_care</span>Παιδικό</div><div class="b"><span class="ms">garage</span>Εξωτερικά</div></div>
+ </div>
+</div></div>
+
+<!-- 2 -->
+<div><div class="t">2 · Μία σελίδα, φίλτρα δωματίων επάνω</div><div class="d">Όλα σε μία οθόνη χωρίς κύλιση. Τα chips επάνω (Όλα · Σαλόνι · Κουζίνα…) φιλτράρουν τις κάρτες. Τίποτα δεν κρύβεται σε υπο-σελίδες.</div>
+<div class="s" style="grid-template-rows:44px 1fr">
+ <div class="g" style="grid-template-columns:repeat(6,1fr)"><div class="b dk">Όλα</div><div class="b">Σαλόνι</div><div class="b">Κουζίνα</div><div class="b">Υπνοδ.</div><div class="b">Παιδικό</div><div class="b">Έξω</div></div>
+ <div class="g" style="grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr)">
+  <div class="b ye">Φως</div><div class="b ye">Φως</div><div class="b">Φως</div><div class="b wa" style="grid-row:span 2">Κλιματιστικό</div><div class="b" style="grid-row:span 2">Θερμοσίφωνας</div>
+  <div class="b ac" style="grid-column:span 2">Αφυγραντήρας</div><div class="b">Κλειδαριά</div>
+  <div class="b gr" style="grid-column:span 2">Πλυντήριο 0:42</div><div class="b">Καθαριστής</div><div class="b" style="grid-column:span 2">Μουσική</div>
+ </div>
+</div></div>
+
+<!-- 3 -->
+<div><div class="t">3 · Η κάτοψη είναι το dashboard</div><div class="d">Το σπίτι (2D/3D) πιάνει την οθόνη. Τα φώτα «ανάβουν» πάνω του, πατάς δωμάτιο για έλεγχο. Γύρω, λεπτές λωρίδες κατάστασης. Ωραίο και χωρικό, λιγότερο γρήγορο για συγκεκριμένες συσκευές.</div>
+<div class="s" style="grid-template-rows:50px 1fr 54px">
+ <div class="g" style="grid-template-columns:120px 1fr 1fr 1fr"><div class="b">18:07</div><div class="b">Καιρός</div><div class="b">Chris · Έρχεται</div><div class="b">Ιωάννα</div></div>
+ <div class="b" style="background:linear-gradient(180deg,#f7f9fb,#e3e8ed)"><svg viewBox="0 0 400 200" width="70%"><path d="M60 100 L200 30 L340 100 L200 170Z" fill="#fff" stroke="#c4ccd4" stroke-width="2"/><path d="M130 65 L200 30 L240 50 L170 85Z" fill="#ffe9a8"/><path d="M60 100 L60 120 L200 190 L340 120 L340 100" fill="#e3e8ed" stroke="#c4ccd4" stroke-width="2"/></svg>Πατάς δωμάτιο → popup</div>
+ <div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="b">Καληνύχτα</div><div class="b">Φεύγουμε</div><div class="b">Ταινία</div><div class="b gr">Πλυντήριο 0:42</div><div class="b">Κλειδαριά</div></div>
+</div></div>
+
+<!-- 4 -->
+<div><div class="t">4 · Πίνακας ανακοινώσεων («ήσυχο μέχρι να χρειαστεί»)</div><div class="d">Από μακριά: μεγάλη ώρα, καιρός, ημερολόγιο, ποιος είναι πού. Σχεδόν κανένα κουμπί. Κάρτες εμφανίζονται μόνο όταν κάτι συμβαίνει (κουδούνι, τέλος πλύσης). Ο έλεγχος σε popup ή με άγγιγμα.</div>
+<div class="s" style="grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr">
+ <div class="b" style="grid-row:span 2;align-items:flex-start;justify-content:flex-start;padding:20px"><b style="font-size:64px;color:#1c2228;letter-spacing:-2px">18:07</b><span style="font-size:16px">Τρίτη 24 Νοεμβρίου · ⛅ 9°</span><div class="l" style="margin-top:24px">ΣΗΜΕΡΑ</div><span>19:30 Γυμναστήριο</span><div class="l" style="margin-top:12px">ΑΥΡΙΟ</div><span>10:00 Οδοντίατρος</span></div>
+ <div class="b gr" style="font-size:16px">Chris · Έρχεται 18:21</div>
+ <div class="b wa" style="font-size:14px"><span class="ms" style="color:#e0702a">notifications_active</span>Μόνο όταν χρειάζεται:<br>Πλυντήριο τελείωσε</div>
+</div></div>
+
+<!-- 5 -->
+<div><div class="t">5 · Κέντρο ελέγχου σε 3 στήλες (η δική μας πρόταση)</div><div class="d">Ψηλά: άτομα και συνθήκες. Αριστερά ημερολόγιο, κέντρο σπίτι και συσκευές, δεξιά ό,τι θέλει προσοχή. Πυκνό, όλα ορατά, λίγες σελίδες.</div>
+<div class="s" style="grid-template-rows:70px 1fr 40px">
+ <div class="g" style="grid-template-columns:110px 1fr 1fr 150px"><div class="b">18:07</div><div class="b gr">Chris · Έρχεται</div><div class="b">Ιωάννα · Σπίτι</div><div class="b">Μέσα · Έξω</div></div>
+ <div class="g" style="grid-template-columns:130px 1fr 150px">
+  <div class="g" style="grid-template-rows:auto 1fr"><div class="b" style="height:100px">Μήνας</div><div class="b">Ατζέντα</div></div>
+  <div class="g" style="grid-template-rows:1fr 110px"><div class="b">Κάτοψη</div><div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="b wa">AC</div><div class="b">WH</div><div class="b ac">Αφυγρ.</div><div class="b">Καθ.</div><div class="b">Λέβ.</div></div></div>
+  <div class="g" style="grid-template-rows:1fr 1fr 60px"><div class="b wa">Τώρα<br>ειδοποιήσεις</div><div class="b gr">Σε λειτουργία</div><div class="b">Γρήγορα</div></div>
+ </div>
+ <div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="b dk">Αρχική</div><div class="b">Δωμάτια</div><div class="b">Ημερολόγιο</div><div class="b">Αυτοματ.</div><div class="b">Μουσική</div></div>
+</div></div>
+
+<!-- 6 -->
+<div><div class="t">6 · Σκηνές πρώτα (πίνακας ελέγχου)</div><div class="d">Μεγάλα κουμπιά σκηνών (60px+) για τα καθημερινά: Καλημέρα, Ταινία, Φεύγουμε. Από κάτω λίγα φώτα και η πιο χρήσιμη συσκευή. Ό,τι άλλο σε σελίδες. Γρήγορο για όλους στο σπίτι.</div>
+<div class="s" style="grid-template-rows:56px 1.2fr 1fr">
+ <div class="g" style="grid-template-columns:120px 1fr 1fr"><div class="b">18:07</div><div class="b">⛅ 9° · Μέσα 21°</div><div class="b">Chris · Ιωάννα</div></div>
+ <div class="g" style="grid-template-columns:repeat(4,1fr)"><div class="b ye" style="font-size:15px"><span class="ms" style="font-size:34px">light_mode</span>Καλημέρα</div><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">movie</span>Ταινία</div><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">bedtime</span>Καληνύχτα</div><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">logout</span>Φεύγουμε</div></div>
+ <div class="g" style="grid-template-columns:repeat(5,1fr)"><div class="b ye">Σαλόνι</div><div class="b">Κουζίνα</div><div class="b">Υπνοδ.</div><div class="b wa" style="grid-column:span 2">Κλιματιστικό</div></div>
+</div></div>
+
+<!-- 7 -->
+<div><div class="t">7 · Δωμάτια ως «σκηνικά» (τύπου Homio)</div><div class="d">Μία σελίδα ανά δωμάτιο, με φόντο τη φωτογραφία ή το render του δωματίου. Οι συσκευές του δωματίου σε μια σειρά κουμπιών. Πολύ όμορφο, χρειάζεται εικόνες και περισσότερα αγγίγματα.</div>
+<div class="s" style="grid-template-columns:120px 1fr">
+ <div class="g" style="grid-template-rows:repeat(6,1fr)"><div class="b dk">Σαλόνι</div><div class="b">Κουζίνα</div><div class="b">Υπνοδ.</div><div class="b">Παιδικό</div><div class="b">Μπάνιο</div><div class="b">Έξω</div></div>
+ <div class="b" style="background:linear-gradient(160deg,#d9c7b0,#8f7a64);justify-content:flex-end;padding:14px;color:#fff"><div style="font-size:26px;align-self:flex-start">Σαλόνι · 21,6°</div><div class="g" style="grid-template-columns:repeat(5,1fr);width:100%;margin-top:12px"><div class="b ye">Φως</div><div class="b">Λάμπα</div><div class="b wa">AC</div><div class="b">TV</div><div class="b">Ρολά</div></div></div>
+</div></div>
+
+<!-- 8 -->
+<div><div class="t">8 · Ανά λειτουργία (κατηγορίες)</div><div class="d">Αρχική με περίληψη ανά κατηγορία: Φώτα (2/9 αναμμένα), Κλίμα (21°), Συσκευές (1 τρέχει), Ασφάλεια (κλειστά). Πατάς κατηγορία → σελίδα της. Καλό όταν έχεις πολλά ίδια (φώτα), όχι για «τι γίνεται στο σαλόνι».</div>
+<div class="s" style="grid-template-rows:56px 1fr 1fr">
+ <div class="g" style="grid-template-columns:120px 1fr 1fr"><div class="b">18:07</div><div class="b">⛅ 9°</div><div class="b">Chris · Ιωάννα</div></div>
+ <div class="g" style="grid-template-columns:repeat(3,1fr)"><div class="b ye" style="font-size:15px"><span class="ms" style="font-size:34px">lightbulb</span>Φώτα<br>2 από 9</div><div class="b wa" style="font-size:15px"><span class="ms" style="font-size:34px">thermostat</span>Κλίμα<br>21,4° · AC on</div><div class="b gr" style="font-size:15px"><span class="ms" style="font-size:34px">local_laundry_service</span>Συσκευές<br>1 τρέχει</div></div>
+ <div class="g" style="grid-template-columns:repeat(3,1fr)"><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">lock</span>Ασφάλεια<br>όλα κλειστά</div><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">bolt</span>Ενέργεια<br>1,2 kW</div><div class="b" style="font-size:15px"><span class="ms" style="font-size:34px">music_note</span>Μουσική</div></div>
+</div></div>
+
+<!-- 9 -->
+<div><div class="t">9 · Κορνίζα με κρυφά controls</div><div class="d">Όταν κανείς δεν κοιτάζει: φωτογραφίες, ώρα και καιρός. Με κίνηση ή άγγιγμα ανεβαίνει από κάτω ένα πάνελ με τα controls. Ιδανικό για σαλόνι, όπου το tablet πρέπει να «χάνεται».</div>
+<div class="s" style="grid-template-rows:1fr 150px;padding:0;gap:0">
+ <div class="b" style="border-radius:0;background:linear-gradient(160deg,#7c97ad,#c7a585);color:#fff;align-items:flex-start;justify-content:flex-end;padding:22px"><b style="font-size:54px">18:07</b><span style="font-size:15px">⛅ 9° · Chris έρχεται 18:21</span></div>
+ <div style="background:#eef1f4;border-radius:18px 18px 0 0;margin-top:-14px;padding:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px"><div class="b ye">Φώτα</div><div class="b wa">Κλίμα</div><div class="b">Σκηνές</div><div class="b gr">Πλυντήριο</div><div class="b">Κλειδαριά</div></div>
+</div></div>
+
+<!-- 10 -->
+<div><div class="t">10 · Bento (πλακίδια διαφορετικών μεγεθών)</div><div class="d">Χωρίς στήλες: ένα πλέγμα όπου κάθε κάρτα παίρνει το μέγεθος της σημασίας της (μεγάλο ημερολόγιο, μεσαία άτομα, μικρά φώτα). Μοιάζει με το αρχικό σου mockup «Αγαπημένα». Ευέλικτο, θέλει πειθαρχία για να μη γίνει χάος.</div>
+<div class="s" style="grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)">
+ <div class="b" style="grid-column:span 2;grid-row:span 2"><b style="font-size:34px;color:#1c2228">18:07</b>Τρίτη 24/11 · ⛅ 9°</div>
+ <div class="b gr" style="grid-column:span 2">Chris · Έρχεται 18:21</div><div class="b" style="grid-column:span 2">Ιωάννα · Σπίτι</div>
+ <div class="b wa" style="grid-row:span 2">Κλιματ.</div><div class="b" style="grid-row:span 2">Θερμοσ.</div><div class="b ac">Αφυγρ.</div><div class="b ye">Φως</div>
+ <div class="b" style="grid-column:span 2;grid-row:span 2">Ημερολόγιο</div><div class="b">Κλειδ.</div><div class="b">Φως</div>
+ <div class="b gr" style="grid-column:span 2">Πλυντήριο 0:42</div><div class="b" style="grid-column:span 2">Μουσική</div>
+</div></div>
+</body>

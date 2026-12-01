@@ -10,7 +10,7 @@
  * Νέα κάρτα = νέα κλάση που κληρονομεί το WallBaseCard + μία γραμμή στο register().
  * Κανόνες και design language: AGENTS.md
  */
-const VERSION = '0.29.0';
+const VERSION = '0.29.1';
 
 /* ───────────────────────── 1. Κοινή βάση ───────────────────────── */
 
@@ -329,7 +329,7 @@ const POPUP_CSS = `
 .cons{display:flex;flex-direction:column;gap:10px}.cons div{display:grid;grid-template-columns:120px 1fr 64px;align-items:center;gap:10px;font:600 14px var(--w-font)}.cons em{font-style:normal;text-align:right;color:var(--w-muted)}
 .cons .bad i{background:#e8603c}
 .sheet.dk{background:#2c343b;color:#eef1f3;--w-ink:#eef1f3;--w-muted:#9aa6b0;--w-track:rgba(255,255,255,.1)}
-.dk .pi,.dk .chips button,.dk .stepper button,.dk .pf button:not(.pri),.dk [style*="background:#fff"]{background:#3a434c!important;color:#eef1f3;box-shadow:none!important}
+.dk .pi,.dk .chips button,.dk .stepper button,.dk .pf button:not(.pri),.dk [style*="background:#fff"],.dk [style*="background: rgb(255, 255, 255)"]{background:#3a434c!important;color:#eef1f3;box-shadow:none!important}
 .dk .tabs button.sel{background:#4a545e;color:#fff}.dk .pf{border-top-color:rgba(255,255,255,.07)}.dk .px:active{background:rgba(255,255,255,.08)}
 .stepper b{min-width:160px;text-align:center;font:400 56px var(--w-font);letter-spacing:-2px;color:var(--acc,var(--w-ink))}
 `;
@@ -3590,17 +3590,21 @@ function boilerPopup(card) {
       const st = s?.state === 'off' ? 'Κλειστή θέρμανση' : fl && card.val(I.heatReq) === 'on' ? 'Θερμαίνει' : 'Σε αναμονή';
       return [st, a.current_temperature != null && `χώρος ${fmt(a.current_temperature, 1)}°`].filter(Boolean).join(' · ');
     },
-    /* Χειμώνας / Καλοκαίρι: αλλάζει σπάνια, μικρά εικονίδια δίπλα στο ✕ */
-    head: () => {
-      const a = card.st(id)?.attributes || {};
-      return (a.preset_modes || []).filter((m) => SEASON[String(m).toLowerCase()]).map((m) => {
-        const [label, icon] = SEASON[String(m).toLowerCase()];
-        return { icon, label, sel: a.preset_mode === m, tap: () => set('set_preset_mode', { preset_mode: m }) };
-      });
-    },
-    actions: () => { const off = card.val(id) === 'off'; return [{ label: off ? 'Άναμμα θέρμανσης' : 'Κλείσιμο θέρμανσης', icon: 'power_settings_new', pri: !off, tap: () => set('set_hvac_mode', { hvac_mode: off ? 'heat' : 'off' }) }]; },
-    render: (p) => {
+    tabs: [{ id: 'now', label: 'Θέρμανση' }, { id: 'set', label: 'Ρυθμίσεις' }],
+    actions: (tab) => { if (tab === 'set') return []; const off = card.val(id) === 'off'; return [{ label: off ? 'Άναμμα θέρμανσης' : 'Κλείσιμο θέρμανσης', icon: 'power_settings_new', pri: !off, tap: () => set('set_hvac_mode', { hvac_mode: off ? 'heat' : 'off' }) }]; },
+    render: (p, tab) => {
       const s = card.st(id), a = s?.attributes || {}, by = a.target_temp_step || 0.5;
+      if (tab === 'set') {
+        /* Χειμώνας: θέρμανση και ζεστό νερό. Καλοκαίρι: μόνο ζεστό νερό */
+        const seasons = (a.preset_modes || []).filter((m) => SEASON[String(m).toLowerCase()]);
+        if (seasons.length) popSegment(popSection(p, 'Εποχή'), seasons.map((m) => ({ label: `${SEASON[String(m).toLowerCase()][0]}`, sel: a.preset_mode === m, tap: () => set('set_preset_mode', { preset_mode: m }) })));
+        popSection(p).append(el('p', 'grp', 'Χειμώνας: θέρμανση και ζεστό νερό. Καλοκαίρι: μόνο ζεστό νερό.'));
+        const fs = card.st(`number.${c.boiler}_flow_temperature`);
+        if (fs) { const v = +fs.state, st = fs.attributes.step || 1, lo = fs.attributes.min ?? 35, hi = fs.attributes.max ?? 75;
+          const sv = (x) => () => card.call('number', 'set_value', { entity_id: fs.entity_id, value: clamp(v + x * st, lo, hi) });
+          popStepper(popSection(p, 'Θερμοκρασία νερού καλοριφέρ'), { text: `${Math.round(v)}°`, dec: sv(-1), inc: sv(1) }); }
+        return;
+      }
       const go = (dir) => () => set('set_temperature', { temperature: clamp(a.temperature + dir * by, a.min_temp ?? 10, a.max_temp ?? 30) });
       if (a.temperature != null && s.state !== 'off') popStepper(popSection(p, 'Θερμοκρασία χώρου'), { text: `${fmt(a.temperature, by < 1 ? 1 : 0)}°`, dec: go(-1), inc: go(1) });
       const modes = (a.hvac_modes || []).filter((m) => m === 'heat' || m === 'auto');
@@ -3783,6 +3787,9 @@ class WallTileCard extends Wall2Card {
 .card.v2.att .sb{font-weight:800}
 .card.v2.att .rg{background:#fff}.card.v2.att .art{background:var(--a)}.card.v2.att .ico{color:#fff}
 .card.v2.att .pw{background:#fff;color:var(--a);box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.card.v2.bidle{background:linear-gradient(170deg,color-mix(in srgb,var(--a) 3%,var(--box)),color-mix(in srgb,var(--a) 10%,var(--box)))}
+.card.v2.bidle .pw{background:transparent;color:var(--a);box-shadow:inset 0 0 0 2px var(--a)}
+.card.v2.bidle .ico{color:color-mix(in srgb,var(--a) 70%,var(--faint))}
 .card.v2.pend{background:linear-gradient(170deg,color-mix(in srgb,var(--a) 4%,var(--box)),color-mix(in srgb,var(--a) 12%,var(--box)))}
 .card.v2.pend .pw{background:transparent;color:var(--a);box-shadow:inset 0 0 0 2px var(--a);animation:pendp 1.4s ease-in-out infinite}
 @keyframes pendp{50%{opacity:.45}}
@@ -3946,7 +3953,8 @@ class WallTileCard extends Wall2Card {
     const w = this.num(c.power_entity);
     let on = ok && !OFFS.includes(st);
     if (d === 'climate') on = ok && st !== 'off';
-    if (d === 'climate' && c.boiler) { const I = boilerIds(c.boiler); on = ok && st !== 'off' && this.val(I.flame) === 'on' && this.val(I.heatReq) !== 'off'; }
+    let bIdle = false;
+    if (d === 'climate' && c.boiler) { const I = boilerIds(c.boiler); on = ok && st !== 'off' && this.val(I.flame) === 'on' && this.val(I.heatReq) !== 'off'; bIdle = ok && st !== 'off' && !on; }
     if (!isNaN(w)) on = on && w > 5;
     if (d === 'input_select' || d === 'sensor') on = ok && !OFFS.includes(st.toLowerCase()) && !DONE.includes(st.toLowerCase()) && st !== '0';
     const ap = c.appliance ? applianceInfo(this) : null;
@@ -3977,6 +3985,7 @@ class WallTileCard extends Wall2Card {
       else on = !idle;
     }
     card.classList.toggle('pend', pend != null);
+    card.classList.toggle('bidle', bIdle);
     card.classList.toggle('full', full);
     card.classList.toggle('on', on && !att);
     card.classList.toggle('att', att);
@@ -4071,6 +4080,7 @@ class WallTileCard extends Wall2Card {
     const HV = { heat: 'Θέρμανση', cool: 'Ψύξη', dry: 'Αφύγρανση', fan_only: 'Ανεμιστήρας', heat_cool: 'Αυτόματο', auto: 'Αυτόματο', off: 'Σβηστό' };
     this.$('.sb').textContent = !ok || pend != null || (att && !full) || c.toggle_entity ? '' : full ? 'Άδειασμα' : ap ? (ap.run ? ap.program || '' : ap.paused ? 'Σε παύση' : '')
       : ['climate', 'vacuum', 'humidifier'].includes(d) || !on ? '' : grState(st) === 'Αναμμένο' ? '' : grState(st) || '';
+    if (d === 'climate' && c.boiler && ok) this.$('.sb').textContent = st === 'off' ? 'Κλειστός' : on ? 'Θερμαίνει' : 'Σε αναμονή';
     if (this.$('.sb').textContent === sub) sub = '';
     this.$('.vac').hidden = d !== 'vacuum' || !ok;
     this.$('.ft').hidden = !steps || (prog != null && !this.timer());

@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall Cards · νέες κάρτες (mockups)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=block">
+<style>
+/* ── Θέματα: φωτεινότητα (light/dark) × στιλ (A απαλό / B έντονο) ── */
+:root{--bg:#eef1f4;--card:#fff;--ink:#1c2228;--mut:#5f6b76;--faint:#9aa4ad;--line:#e6eaee;--chip:#eef1f4;--shadow:0 1px 3px rgba(0,0,0,.05),0 6px 16px rgba(40,50,60,.06);
+  --c:#2f5fa8;--i:#b0548a;--ok:#3f8a5c;--nav:#1f6b4f}
+.dark{--bg:#0f1316;--card:#1b2127;--ink:#e9eef2;--mut:#93a0ab;--faint:#5f6b76;--line:#2a323a;--chip:#252d35;--shadow:0 1px 2px rgba(0,0,0,.4);--ok:#6cc08e;--nav:#1d6a4e}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Manrope,sans-serif;background:var(--bg);color:var(--ink);transition:background .4s,color .4s}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga';display:inline-block}
+.fill{font-variation-settings:'FILL' 1}
+/* μπάρα επιλογής θέματος */
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 24px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar h1{font:800 18px Manrope;margin:0 14px 0 0}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:3px}
+.seg button{border:0;background:none;font:700 14px Manrope;color:var(--mut);height:36px;padding:0 14px;border-radius:11px;cursor:pointer}
+.seg button.sel{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.bar .sp{flex:1}.bar .hint{font:600 13px Manrope;color:var(--mut)}
+section{padding:22px 24px 6px}
+section>h2{font:800 20px Manrope;margin:0 0 4px}
+section>p{font:500 14px Manrope;color:var(--mut);margin:0 0 14px;max-width:900px}
+.wrap{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.lbl{font:700 12px Manrope;color:var(--faint);letter-spacing:.5px;margin:0 0 6px 4px;text-transform:uppercase}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:background .4s}
+
+/* ── Κάρτα ώρας + ημερομηνίας + ατζέντας ── */
+.today{width:300px;padding:16px 16px 12px}
+.clock{font:700 56px Manrope;letter-spacing:-2px;line-height:1}
+.date{font:600 16px Manrope;color:var(--mut);margin-top:4px}
+.ag{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.ev{display:flex;align-items:center;gap:10px;font:600 14px Manrope}
+.ev .k{width:4px;height:28px;border-radius:2px;background:var(--k)}
+.ev b{font:700 13px Manrope;color:var(--mut);min-width:64px}
+.ph{color:var(--faint);font-style:italic}
+/* ── Μέσα / Έξω ── */
+.cond{width:300px;display:grid;grid-template-columns:1fr 1fr}
+.cond>div{padding:12px 14px}.cond>div+div{border-left:1px solid var(--line)}
+.cl{font:800 11px Manrope;color:var(--faint);letter-spacing:.6px}
+.cv{font:600 28px Manrope;letter-spacing:-1px;display:flex;align-items:center;gap:6px;margin-top:2px}
+.cv .ms{font-size:26px;color:#e0a020}
+.cs{font:600 12px Manrope;color:var(--mut)}
+/* ── Άτομα ── */
+.pc{width:300px;display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
+.av{width:42px;height:42px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 16px Manrope;flex:none;position:relative}
+.av i{position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;border:3px solid var(--card);display:grid;place-items:center;font-style:normal}
+.av i .ms{font-size:11px;color:#fff}
+.pn{font:700 15px Manrope}.ps{font:600 13px Manrope;color:var(--mut)}
+.pst{margin-left:auto;font:800 18px Manrope;text-align:right;line-height:1.1}
+.pst small{display:block;font:600 12px Manrope;color:var(--mut)}
+.pc.home .pst{color:var(--ok)}
+.pc.away .pst{color:var(--ink)}
+.pc.unk{opacity:.6}
+.pc.coming{background:var(--nav);color:#fff}
+.pc.coming .ps,.pc.coming .pst small{color:rgba(255,255,255,.8)}
+.pc.coming .pst{font-size:22px;letter-spacing:-.5px}
+.prog{position:relative;flex-basis:100%;display:flex;gap:4px;align-items:center;height:14px;margin-top:2px}
+.prog i{height:7px;border-radius:4px}
+.prog .dn{background:rgba(255,255,255,.35)}.prog .g{background:#7fe0a8}.prog .o{background:#ffc15e}.prog .r{background:#ff7b6b}
+.prog .me{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;color:var(--nav);display:grid;place-items:center;animation:drive 6s ease-in-out infinite alternate;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.prog .me .ms{font-size:15px;transform:rotate(90deg)}
+@keyframes drive{from{left:40%}to{left:52%}}
+/* ── Κλειδαριές ── */
+.locks{width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lk{display:flex;align-items:center;gap:10px;padding:12px}
+.lk .ms{font-size:28px}.lk .n{font:700 14px Manrope}.lk .s{font:600 12px Manrope;color:var(--mut)}
+.lk.locked .ms{color:var(--ok)}
+.lk.open{background:#d9573b;color:#fff}.lk.open .s{color:rgba(255,255,255,.85)}.lk.open .ms{color:#fff}
+/* ── Κάμερες ── */
+.cams{width:300px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cam{height:96px;border-radius:14px;background:linear-gradient(160deg,#55626d,#2b333a);color:#fff;position:relative;overflow:hidden}
+.cam span{position:absolute;left:9px;bottom:7px;font:700 12px Manrope}
+.cam .rec{position:absolute;right:9px;top:9px;width:9px;height:9px;border-radius:50%;background:#ff5b4d;animation:blink 1.4s infinite}
+.cam.empty{background:repeating-linear-gradient(135deg,var(--chip) 0 10px,var(--card) 10px 20px);color:var(--faint);display:grid;place-items:center;font:700 12px Manrope;border:1px dashed var(--line)}
+@keyframes blink{50%{opacity:.25}}
+/* ── Πλοήγηση ── */
+.nav{width:300px;display:flex;gap:6px}
+.nav div{flex:1;height:50px;border-radius:14px;display:grid;place-items:center;font-size:24px;color:var(--mut)}
+.nav .sel{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+
+/* ── TILE: το template των συσκευών ── */
+:root{--u:176px;--gap:12px}
+.tile{--a:#7a858f;width:var(--u);height:var(--u);padding:12px;display:flex;flex-direction:column;transition:background .5s,color .5s}
+.tile .hd{display:flex;justify-content:space-between;align-items:flex-start}
+.tile .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--chip);color:var(--faint);cursor:pointer;transition:background .4s,color .4s}
+.tile .ic .ms{font-size:26px}
+.tile .pw{width:44px;height:44px;border-radius:14px;background:var(--chip);display:grid;place-items:center;font-size:24px;color:var(--faint);cursor:pointer}
+.tile .nm{margin-top:auto;font:700 14px Manrope;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font:800 30px Manrope;letter-spacing:-1px;line-height:1.05;white-space:nowrap}
+.tile .v small{font:700 15px Manrope;color:var(--mut);letter-spacing:0}
+.tile .s{font:600 13px Manrope;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ft{display:flex;gap:6px;margin-top:8px}
+.tile .ft b{flex:1;height:34px;border-radius:12px;background:var(--chip);display:grid;place-items:center;font-size:22px;font-weight:500;cursor:pointer}
+.tile .pg{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}
+.tile .pg i{display:block;height:100%;width:var(--p);border-radius:3px;background:var(--a);transition:width 1s}
+/* σε λειτουργία — στιλ A */
+.tile.on{background:linear-gradient(160deg,var(--card) 35%,color-mix(in srgb,var(--a) 20%,var(--card)))}
+.tile.on .ic{background:var(--a);color:#fff}
+.tile.on .pw{color:var(--a);background:color-mix(in srgb,var(--a) 14%,var(--card))}
+/* σε λειτουργία — στιλ B */
+.styleB .tile.on{background:var(--a);color:#fff}
+.styleB .tile.on .ic{background:rgba(255,255,255,.2)}
+.styleB .tile.on .pw{color:#fff;background:rgba(255,255,255,.16)}
+.styleB .tile.on :is(.nm,.s,.v small){color:rgba(255,255,255,.85)}
+.styleB .tile.on .ft b{background:rgba(255,255,255,.2)}
+.styleB .tile.on .pg{background:rgba(255,255,255,.3)}.styleB .tile.on .pg i{background:#fff}
+/* θέλει προσοχή — έντονο και στα δύο στιλ */
+.tile.att{background:var(--a);color:#fff;animation:attn 1.2s ease-out 1}
+.tile.att .ic{background:rgba(255,255,255,.22);color:#fff}
+.tile.att :is(.nm,.s,.v small){color:rgba(255,255,255,.88)}
+.tile.att .pw{color:#fff;background:rgba(255,255,255,.2)}
+.tile.att .ok{margin-top:8px;height:38px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;font:800 14px Manrope}
+.styleB .tile.att{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--a)}
+@keyframes attn{0%{transform:scale(1)}30%{transform:scale(1.04)}100%{transform:scale(1)}}
+/* μη διαθέσιμη */
+.tile.na{opacity:.55}.tile.na .v{font-size:18px;color:var(--mut)}
+/* χρώματα ανά συσκευή */
+.t-ac{--a:#e0702a}.t-ac.cool{--a:#2f86d9}.t-bo{--a:#e46a2c}.t-wh{--a:#d9573b}.t-pu{--a:#2f86d9}.t-wa{--a:#2f9a76}.t-dr{--a:#c98a1e}.t-dw{--a:#3a8fa6}.t-de{--a:#3d7fe0}.t-sw{--a:#e0a020}
+/* animations: το εικονίδιο «ζει» μόνο όταν η συσκευή δουλεύει */
+.tile.on.t-bo .ic .ms,.tile.on.t-wh .ic .ms{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{0%,100%{transform:scale(1)}25%{transform:scale(1.08,.94)}50%{transform:scale(.95,1.07)}75%{transform:scale(1.04,.97)}}
+.tile.on.t-pu .ic .ms{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tile.on.t-wa .ic .ms,.tile.on.t-dw .ic .ms{animation:wob .5s ease-in-out infinite}
+.tile.on.t-dr .ic .ms{animation:spin 3s linear infinite}
+@keyframes wob{0%,100%{transform:translate(0,0)}25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
+.tile.on.t-de .ic .ms{animation:drop 1.8s ease-in infinite}
+@keyframes drop{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}80%{transform:translateY(3px);opacity:1}100%{transform:translateY(6px);opacity:0}}
+.tile.on.t-ac .ic .ms{animation:wave 2.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.tile.on.t-sw .ic{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 50%,transparent);animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 18px 2px color-mix(in srgb,var(--a) 60%,transparent)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* μεγέθη: πολλαπλάσια της μονάδας */
+.w2{width:calc(var(--u)*2 + var(--gap))}.h2{height:calc(var(--u)*2 + var(--gap))}.hh{height:calc((var(--u) - var(--gap))/2)}
+.sizes{display:grid;grid-template-columns:repeat(4,var(--u));grid-auto-rows:calc((var(--u) - var(--gap))/2);gap:var(--gap)}
+.sizes>div{border:2px dashed var(--line);border-radius:18px;display:grid;place-items:center;font:800 15px Manrope;color:var(--mut);background:var(--card)}
+/* φως: πάτημα στην κάρτα = on/off, πάνω δεξιά = φωτεινότητα */
+.tile.light{cursor:pointer}
+.tile.light .pw{font-size:22px}
+.tile.light.hh{flex-direction:row;align-items:center;gap:10px;padding:0 10px}
+.tile.light.hh .nm{margin:0;flex:1;font-size:14px;color:var(--ink)}.tile.light.hh .v{display:none}
+.tile.light.hh .hd{display:contents}.tile.light.hh .ic{order:-1}.tile.light.hh .pw{order:2}.tile.light.hh .pg{display:none}
+.pc.coming .info{max-width:52%}
+.pc>.eta.eta,.pc>.simple.simple{position:absolute!important}
+.pc>.eta.eta{top:42%;transform:translateY(-50%)}.pc .eta small{white-space:nowrap}
+.tile.light.hh :is(.ic,.pw){width:36px;height:36px;border-radius:11px}.tile.light.hh{gap:8px;padding:0 8px}.tile.light.hh .nm{font-size:13px}.pc .eta{top:50%;transform:translateY(-60%)}
+/* καιρός */
+.wx{padding:14px 16px;display:flex;flex-direction:column}
+.wx .now{display:flex;align-items:center;gap:10px}
+.wx .now .ms{font-size:44px;color:#e0a020}.wx .now b{font:600 44px Manrope;letter-spacing:-2px}
+.wx .now div{font:600 13px Manrope;color:var(--mut);line-height:1.4}
+.wx .say{margin:8px 0 10px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,#3d8fe6 12%,var(--card));color:#2f6fb5;font:700 14px Manrope;display:flex;gap:8px;align-items:center}
+.dark .wx .say{color:#8fb5ef}
+.wx .fc{margin-top:auto;display:grid;grid-template-columns:repeat(5,1fr);text-align:center;gap:4px}
+.wx .fc div{font:700 12px Manrope;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:4px}
+.wx .fc .ms{font-size:24px;color:#9aa4ad}.wx .fc b{font:700 13px Manrope;color:var(--ink)}.wx .fc small{font:600 12px Manrope;color:var(--faint)}
+/* κλίμα σπιτιού: συνθήκες + οι συσκευές που τις αλλάζουν */
+.inn{padding:14px 16px;display:flex;flex-direction:column}
+.inn .top{display:flex;align-items:baseline;gap:12px}
+.inn .top b{font:600 44px Manrope;letter-spacing:-2px}.inn .top span{font:700 18px Manrope;color:var(--mut)}
+.inn .rooms{display:flex;gap:10px;margin:6px 0 10px;font:600 12px Manrope;color:var(--mut)}
+.inn .rooms i{font-style:normal}
+.inn .dv{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.inn .dv div{--a:#7a858f;height:58px;border-radius:14px;background:var(--chip);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 12px Manrope;color:var(--mut);cursor:pointer}
+.inn .dv .ms{font-size:22px}
+.inn .dv .on{background:var(--a);color:#fff}
+.inn .dv div b{font:800 14px Manrope}
+/* άτομα: σταθερό μέγεθος, αχνός χάρτης πάντα */
+.pc{width:calc(var(--u)*2 + var(--gap));height:104px;padding:12px 14px;flex-wrap:nowrap;align-items:stretch}
+.pc .map{position:absolute;inset:0;opacity:.55}
+.dark .pc .map{opacity:.28}
+.pc .map svg{width:100%;height:100%}
+.pc .fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--card) 38%,color-mix(in srgb,var(--card) 0%,transparent) 85%)}
+.pc>*:not(.map):not(.fade){position:relative}
+.pc .who{display:flex;align-items:center;gap:12px}
+.pc .info{display:flex;flex-direction:column;justify-content:center;flex:1}
+.pc .pst{margin-left:0;text-align:left;font-size:22px}
+.pc .pst small{display:inline;margin-left:6px}
+.pc.coming .fade{background:linear-gradient(90deg,var(--nav) 45%,color-mix(in srgb,var(--nav) 0%,transparent) 90%)}
+.pc.coming .map{opacity:.35}
+.pc .eta{position:absolute;right:14px;top:12px;text-align:right;font:800 28px Manrope;letter-spacing:-1px;line-height:1}
+.pc .eta small{display:block;font:600 12px Manrope;opacity:.85;letter-spacing:0}
+.pc .simple{position:absolute;left:14px;right:14px;bottom:12px;height:6px;border-radius:3px;background:rgba(255,255,255,.3)}
+.pc .simple i{position:absolute;left:0;top:0;bottom:0;width:58%;border-radius:3px;background:#fff;animation:grow 8s ease-in-out infinite alternate}
+@keyframes grow{from{width:54%}to{width:62%}}
+.pc .delay{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:2px 8px;border-radius:9px;background:#ffc15e;color:#4a3000;font:800 11px Manrope}
+.pc .delay .ms{font-size:14px}
+
+/* ── Κάτοψη ── */
+.plan{width:900px;height:520px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 70%,var(--bg)),var(--bg))}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .fl{fill:var(--card);stroke:var(--line)}.plan .wl{fill:color-mix(in srgb,var(--line) 60%,var(--bg));stroke:var(--line)}
+.plan .in{stroke:var(--line);fill:none}
+.rm{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font:700 14px Manrope;background:color-mix(in srgb,var(--card) 92%,transparent);padding:6px 12px;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}
+.rm .t{font:600 13px Manrope;color:var(--mut);display:flex;gap:8px}
+.rm i{font-style:normal}.cold{color:#3d8fe6!important}.warm{color:#e0702a!important}
+.bulb{position:absolute;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:22px;color:var(--faint);box-shadow:var(--shadow);cursor:pointer;transition:all .4s}
+.bulb.on{background:#ffd76a;color:#6b4a00;box-shadow:0 0 0 8px rgba(255,215,106,.3),0 0 34px rgba(255,200,80,.75)}
+.glow{position:absolute;transform:translate(-50%,-50%);width:260px;height:180px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,106,.55),rgba(255,215,106,0));pointer-events:none}
+.plan .tag{position:absolute;left:16px;bottom:12px;font:600 12px Manrope;color:var(--faint)}
+.plan .ph2{position:absolute;right:16px;bottom:12px;font:700 12px Manrope;color:var(--faint);border:1px dashed var(--line);padding:4px 10px;border-radius:8px}
+/* ── Toast ── */
+.toast{display:flex;align-items:center;gap:10px;height:52px;padding:0 8px 0 16px;border-radius:26px;background:var(--card);font:700 15px Manrope;box-shadow:0 6px 18px rgba(0,0,0,.16);animation:tin .5s cubic-bezier(.3,1.4,.5,1)}
+.toast .ms{font-size:24px}.toast b{height:38px;padding:0 16px;border-radius:19px;background:var(--chip);color:var(--c);display:grid;place-items:center;font:800 13px Manrope}
+.dark .toast b{color:#8fb5ef}
+@keyframes tin{from{transform:translateY(-14px);opacity:0}}
+.plan .toast{position:absolute;left:50%;top:16px;transform:translateX(-50%)}
+/* ── Ολόκληρη σελίδα ── */
+.page{width:1440px;height:960px;border-radius:28px;background:var(--bg);display:grid;grid-template-columns:340px 1fr;overflow:hidden;box-shadow:0 0 0 1px var(--line);zoom:.72}
+.page aside{background:color-mix(in srgb,var(--card) 45%,var(--bg));border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:12px}
+.page aside .box,.page aside .locks,.page aside .cams,.page aside .nav{width:100%}
+.page aside .locks{margin-top:auto}
+.page main{padding:20px;display:grid;grid-template-rows:1fr 196px;gap:16px;min-height:0}
+.page .plan{width:100%;height:100%}
+.page .row{display:grid;grid-template-columns:repeat(7,1fr);gap:12px}
+.page .row .tile{width:auto;height:auto;aspect-ratio:1}
+.page main{grid-template-rows:1fr auto}
+.page aside .pc{width:100%}
+</style></head>
+<body>
+<div class="bar">
+ <h1>Νέες κάρτες · mockups</h1>
+ <div class="seg" id="mode"><button data-v="light" class="sel">Φωτεινό</button><button data-v="dark">Σκούρο</button></div>
+ <div class="seg" id="style"><button data-v="A" class="sel">Στιλ A · απαλό</button><button data-v="B">Στιλ B · έντονο</button></div>
+ <div class="sp"></div><span class="hint">Πάτα ⏻ ή λάμπα για να δεις την αλλαγή κατάστασης</span>
+</div>
+
+<section><h2>1 · Ώρα, ημερομηνία και ατζέντα</h2><p>Μία κάρτα στην κορυφή της sidebar. Η ατζέντα είναι placeholder: δύο επόμενα γεγονότα, με χρώμα ανά άτομο.</p>
+ <div class="wrap"><div><div class="lbl">με γεγονότα</div><div id="today1"></div></div><div><div class="lbl">χωρίς γεγονότα</div><div id="today2"></div></div></div></section>
+
+<section><h2>2 · Καιρός και κλίμα σπιτιού</h2><p>Δύο κάρτες 2×2. <b>Καιρός</b>: τώρα, μια φράση για ό,τι έρχεται, πρόγνωση 5 ημερών. <b>Μέσα</b>: θερμοκρασία και υγρασία, οι χώροι που ξεφεύγουν, και κάτω οι συσκευές που τα αλλάζουν (πάτημα = on/off, κράτημα = popup). Η μικρή εκδοχή (μία κάρτα μέσα/έξω) μένει για τη sidebar.</p><div class="wrap" id="cond"></div></section>
+
+<section><h2>3 · Άτομα</h2><p>Σταθερό μέγεθος (2×½) σε όλες τις καταστάσεις, με αχνό χάρτη δεξιά. Όταν κάποιος έρχεται, η κάρτα γίνεται πράσινη με ώρα άφιξης και απλή μπάρα προόδου. Αν ο χρόνος είναι πάνω από τον συνηθισμένο, εμφανίζεται ένδειξη καθυστέρησης.</p><div class="wrap" id="people"></div></section>
+
+<section><h2>4 · Κλειδαριές και κάμερες</h2><p>Κάτω στη sidebar. Ανοιχτή πόρτα = έντονο χρώμα. Οι κάμερες είναι placeholder μέχρι να προστεθούν.</p><div class="wrap" id="sec"></div></section>
+
+<section><h2>0 · Μεγέθη</h2><p>Όλα χτίζονται πάνω σε μία μονάδα (εδώ 176px, θα μικρύνει για το tablet). Επιτρέπονται μόνο: 1×1, 2×1, 1×½, 2×½, 2×2.</p>
+ <div class="sizes"><div>1×½</div><div>1×½</div><div style="grid-column:span 2">2×½</div><div style="grid-row:span 2">1×1</div><div style="grid-row:span 2;grid-column:span 2">2×1</div><div style="grid-row:span 2">1×1</div></div></section>
+<section><h2>5 · Συσκευές (template)</h2><p>Ίδιες θέσεις σε όλες: <b>εικονίδιο</b> πάνω αριστερά (ανοίγει το popup), <b>⏻</b> πάνω δεξιά, όνομα, μεγάλη τιμή, μία γραμμή, και κάτω −/+ ή πρόοδος. Το εικονίδιο κινείται μόνο όσο η συσκευή δουλεύει.</p>
+ <div class="lbl">σε λειτουργία / σβηστές</div><div class="wrap" id="tiles1"></div>
+ <div class="lbl" style="margin-top:16px">θέλει προσοχή · μη διαθέσιμη · φώτα (πάτημα στην κάρτα: on/off · πάνω δεξιά: φωτεινότητα)</div><div class="wrap" id="tiles2"></div>
+ <div class="lbl" style="margin-top:16px">φώτα σε 1×½</div><div class="wrap" id="lights"></div></section>
+
+<section><h2>6 · Κάτοψη και toast</h2><p>Placeholder κάτοψη. Λάμπες στη θέση τους (πάτημα: on/off), ετικέτα ανά χώρο με θερμοκρασία και υγρασία (μπλε = κρύο, πορτοκαλί = ζέστη ή υψηλή υγρασία). Το toast εμφανίζεται μόνο όταν κάτι θέλει προσοχή.</p>
+ <div class="wrap"><div id="plan"></div></div></section>
+
+<section><h2>7 · Όλα μαζί</h2><p>Η σελίδα του tablet (1440×960, εδώ σε σμίκρυνση).</p><div id="page"></div></section>
+<div style="height:40px"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const ICON = (n, f = 1) => `<span class="ms${f ? ' fill' : ''}">${n}</span>`;
+
+const today = (events) => `<div class="box today"><div class="clock">18:07</div><div class="date">Τρίτη 24 Νοεμβρίου</div>
+ <div class="ag">${events.length ? events.map(([c, t, n]) => `<div class="ev"><span class="k" style="--k:${c}"></span><b>${t}</b>${n}</div>`).join('') : '<div class="ev ph">Τίποτα για σήμερα και αύριο</div>'}</div></div>`;
+const EVENTS = [['var(--i)', '19:30', 'Γυμναστήριο'], ['var(--c)', 'Αύριο 10:00', 'Οδοντίατρος']];
+
+const weather = () => `<div class="box wx w2 h2"><div class="cl">ΚΑΙΡΟΣ · ΕΔΕΣΣΑ</div>
+  <div class="now">${ICON('partly_cloudy_night')}<b>9°</b><div>Μ 13° · Ε 3°<br>υγρασία 71% · αέρας 12 km/h</div></div>
+  <div class="say">${ICON('rainy')}Βροχή από αύριο το μεσημέρι, κρύο την Πέμπτη</div>
+  <div class="fc">${[['Τετ', 'rainy', '11°', '4°'], ['Πεμ', 'ac_unit', '6°', '−1°'], ['Παρ', 'partly_cloudy_day', '10°', '2°'], ['Σαβ', 'sunny', '13°', '3°'], ['Κυρ', 'sunny', '14°', '4°']]
+    .map(([d, i, h, l]) => `<div>${d}${ICON(i)}<b>${h}</b><small>${l}</small></div>`).join('')}</div></div>`;
+const inside = () => `<div class="box inn w2 h2"><div class="cl">ΜΕΣΑ</div>
+  <div class="top"><b>21,4°</b><span>52%</span></div>
+  <div class="rooms"><i>Σαλόνι 21,6°</i><i class="cold">Υπνοδ. 19,2°</i><i class="warm">Υπνοδ. 66%</i></div>
+  <div class="dv"><div class="on" style="--a:#e46a2c">${ICON('local_fire_department')}Λέβητας<b>21°</b></div>
+   <div>${ICON('heat')}Κλιματ.<b>off</b></div>
+   <div class="on" style="--a:#3d7fe0">${ICON('water_drop')}Αφυγρ.<b>66%</b></div></div></div>`;
+const cond = () => `<div class="box cond"><div><div class="cl">ΜΕΣΑ</div><div class="cv">21,4°</div><div class="cs">υγρασία 52%</div></div>
+ <div><div class="cl">ΕΞΩ</div><div class="cv">${ICON('partly_cloudy_night')}9°</div><div class="cs">Μ 13° · Ε 3°</div></div></div>`;
+const MAP = (x, y, car) => `<div class="map"><svg viewBox="0 0 200 104" preserveAspectRatio="none"><rect width="200" height="104" fill="#ecebe6"/>
+  <path d="M0 40 L200 52" stroke="#fff" stroke-width="7"/><path d="M120 0 L128 104" stroke="#fff" stroke-width="5"/><path d="M170 0 L162 104" stroke="#fff" stroke-width="5"/>
+  <path d="M0 86 L200 78" stroke="#e8dfcc" stroke-width="8"/><rect x="134" y="8" width="22" height="20" rx="3" fill="#dfe6d8"/>
+  ${car ? `<path d="M150 70 L 186 50" stroke="#1f6b4f" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>` : ''}
+  <circle cx="${x}" cy="${y}" r="7" fill="${car ? '#1f6b4f' : '#55616c'}" stroke="#fff" stroke-width="3"/></svg></div><div class="fade"></div>`;
+const person = (kind, name, col, ini, delay) => {
+  if (kind === 'coming') return `<div class="box pc coming">${MAP(186, 50, true)}
+    <div class="who"><div class="av" style="background:${col}">${ini}</div><div class="info"><div class="pn">${name}</div>
+    <div class="pst">Έρχεται${delay ? `<span class="delay"><span class="ms fill">traffic</span>+6′</span>` : ''}</div></div></div>
+    <div class="eta">18:21<small>σε 14′ · 12 km</small></div><div class="simple"><i></i></div></div>`;
+  const st = { home: ['Σπίτι', 'από 16:40', '#3f8a5c', 'home', [150, 70]], away: ['Δουλειά', 'από 08:17 · 17 km', '#7a858f', 'work', [170, 30]], unk: ['Άγνωστο', 'χωρίς θέση', '#9aa4ad', 'question_mark', null] }[kind];
+  return `<div class="box pc ${kind}">${st[4] ? MAP(st[4][0], st[4][1]) : ''}<div class="who"><div class="av" style="background:${col}">${ini}<i style="background:${st[2]}">${ICON(st[3])}</i></div>
+    <div class="info"><div class="pn">${name}</div><div class="pst">${st[0]}<small>${st[1]}</small></div></div></div></div>`;
+};
+
+const locks = (open) => `<div class="locks"><div class="box lk ${open ? 'open' : 'locked'}">${ICON(open ? 'lock_open' : 'lock')}<div><div class="n">Πόρτα</div><div class="s">${open ? 'ανοιχτή' : 'κλειστή'}</div></div></div>
+ <div class="box lk">${ICON('door_front', 0)}<div><div class="n">Είσοδος</div><div class="s">άνοιγμα</div></div></div></div>`;
+const cams = (real) => `<div class="cams">${real ? '<div class="cam"><i class="rec"></i><span>Είσοδος</span></div><div class="cam" style="background:linear-gradient(160deg,#4d5a48,#252b23)"><span>Αυλή</span></div>' : '<div class="cam empty">Κάμερα</div><div class="cam empty">Κάμερα</div>'}</div>`;
+const nav = () => `<div class="nav"><div class="sel ms fill">home</div><div class="ms">calendar_month</div><div class="ms">bolt</div><div class="ms">videocam</div><div class="ms">settings</div></div>`;
+
+/* tile(τύπος, κατάσταση, εικονίδιο, όνομα, τιμή, γραμμή, υποσέλιδο, ⏻) */
+const tile = (t, state, ic, nm, v, s, ft, pw = true) => `<div class="box tile ${t} ${state}">
+  <div class="hd"><div class="ic" title="Λεπτομέρειες">${ICON(ic)}</div>${pw ? `<div class="pw ms" title="On/Off">power_settings_new</div>` : ''}</div>
+  <div class="nm">${nm}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}${ft || ''}</div>`;
+const light = (state, nm, pct, cls = '') => `<div class="box tile t-sw light ${state} ${cls}"><div class="hd"><div class="ic">${ICON('lightbulb', state ? 1 : 0)}</div><div class="pw ms" title="Φωτεινότητα">tune</div></div>
+  <div class="nm">${nm}</div><div class="v">${state ? pct + '%' : '<small>σβηστό</small>'}</div>${state ? PG(pct) : ''}</div>`;
+const PM = '<div class="ft"><b>−</b><b>+</b></div>';
+const PG = (p) => `<div class="pg"><i style="--p:${p}%"></i></div>`;
+const TILES = () => [
+  tile('t-ac', 'on', 'heat', 'Κλιματιστικό', '22°', '', PM),
+  tile('t-bo', '', 'local_fire_department', 'Λέβητας', '21°<small> σβηστός</small>', '', PM),
+  tile('t-wh', 'on', 'water_heater', 'Θερμοσίφωνας', '9′<small> απομένουν</small>', '', PG(40)),
+  tile('t-pu', '', 'mode_fan', 'Καθαριστής', '<small>σβηστός</small>', 'PM2.5 · 8'),
+  tile('t-wa', 'on', 'local_laundry_service', 'Πλυντήριο', '0:42', 'Cotton 40° · 18:49', PG(65), false),
+  tile('t-dr', '', 'cyclone', 'Στεγνωτήριο', '<small>ανενεργό</small>', '', '', false),
+  tile('t-de', 'on', 'water_drop', 'Αφυγραντήρας', '66%<small> → 55</small>', '', PM),
+];
+const TILES2 = () => [
+  tile('t-dr', 'att', 'cyclone', 'Στεγνωτήριο', 'Τελείωσε', '', '<div class="ok">ΟΚ</div>', false),
+  tile('t-de', 'att', 'water_drop', 'Αφυγραντήρας', 'Γεμάτο', 'άδειασε το δοχείο'),
+  tile('t-ac cool', 'on', 'ac_unit', 'Κλιματιστικό', '24°', 'ψύξη', PM),
+  tile('t-pu', 'on', 'mode_fan', 'Καθαριστής', 'Auto', 'PM2.5 · 8 · καλή'),
+  tile('t-dw', 'na', 'dishwasher', 'Πλυντήριο πιάτων', 'μη διαθέσιμο', '', '', false),
+  light('on', 'Φως σαλονιού', 63),
+  light('', 'Φως κουζίνας', 0),
+];
+
+const plan = (withToast) => `<div class="box plan">
+  <svg viewBox="0 0 900 520" preserveAspectRatio="xMidYMid meet">
+   <path class="fl" stroke-width="2" d="M150 270 L450 120 L750 270 L450 420 Z"/>
+   <path class="wl" stroke-width="2" d="M150 270 L150 305 L450 455 L750 305 L750 270 L450 420 Z"/>
+   <path class="in" stroke-width="2" d="M300 195 L600 345 M375 158 L225 233 M525 383 L675 308 M450 420 L450 455"/>
+  </svg>
+  <div class="glow" style="left:49%;top:38%"></div>
+  ${withToast ? `<div class="toast">${ICON('check_circle').replace('ms fill', 'ms fill" style="color:#2f9a76')}Το στεγνωτήριο τελείωσε<b>ΟΚ</b></div>` : ''}
+  <div class="rm" style="left:44%;top:27%">Σαλόνι<span class="t"><i class="warm">21,6°</i><i>48%</i></span></div>
+  <div class="bulb on ms fill" style="left:50%;top:39%">lightbulb</div>
+  <div class="rm" style="left:28%;top:50%">Κουζίνα<span class="t"><i>20,8°</i></span></div>
+  <div class="bulb ms" style="left:33%;top:61%">lightbulb</div>
+  <div class="rm" style="left:67%;top:54%">Υπνοδωμάτιο<span class="t"><i class="cold">19,2°</i><i class="warm">66%</i></span></div>
+  <div class="bulb ms" style="left:60%;top:66%">lightbulb</div>
+  <div class="rm" style="left:52%;top:75%">Παιδικό<span class="t"><i>20,1°</i></span></div>
+  <span class="tag">λάμπα: on/off · δωμάτιο: λεπτομέρειες</span><span class="ph2">placeholder κάτοψη</span>
+ </div>`;
+
+$('#today1').innerHTML = today(EVENTS);
+$('#today2').innerHTML = today([]);
+$('#cond').innerHTML = weather() + inside() + `<div><div class="lbl">μικρή εκδοχή (sidebar)</div>${cond()}</div>`;
+$('#people').innerHTML = [
+  ['σπίτι', person('home', 'Ιωάννα', 'var(--i)', 'Ι')],
+  ['εκτός', person('away', 'Chris', 'var(--c)', 'C')],
+  ['έρχεται', person('coming', 'Chris', 'var(--c)', 'C')],
+  ['έρχεται, με καθυστέρηση', person('coming', 'Chris', 'var(--c)', 'C', true)],
+  ['χωρίς θέση', person('unk', 'Ιωάννα', 'var(--i)', 'Ι')],
+].map(([l, h]) => `<div><div class="lbl">${l}</div>${h}</div>`).join('');
+$('#sec').innerHTML = `<div><div class="lbl">κλειστή</div>${locks(false)}</div><div><div class="lbl">ανοιχτή</div>${locks(true)}</div>
+ <div><div class="lbl">κάμερες (placeholder)</div>${cams(false)}</div><div><div class="lbl">κάμερες (όταν υπάρξουν)</div>${cams(true)}</div><div><div class="lbl">πλοήγηση</div>${nav()}</div>`;
+$('#tiles1').innerHTML = TILES().join('');
+$('#tiles2').innerHTML = TILES2().join('');
+$('#lights').innerHTML = [light('on', 'Σαλόνι', 63, 'hh'), light('', 'Κουζίνα', 0, 'hh'), light('on', 'Υπνοδωμάτιο', 30, 'hh'), light('', 'Παιδικό', 0, 'hh')].join('');
+$('#plan').innerHTML = plan(true);
+$('#page').innerHTML = `<div class="page"><aside>${today(EVENTS)}${cond()}${person('coming', 'Chris', 'var(--c)', 'C')}${person('home', 'Ιωάννα', 'var(--i)', 'Ι')}
+  ${locks(false)}${cams(false)}${nav()}</aside>
+  <main>${plan(true)}<div class="row">${TILES().join('')}</div></main></div>`;
+
+/* διαδραστικότητα: ⏻ και λάμπες αλλάζουν κατάσταση, θέματα */
+document.addEventListener('click', (e) => {
+  const pw = e.target.closest('.tile:not(.light) .pw'); if (pw) { const t = pw.closest('.tile'); t.classList.remove('att'); t.classList.toggle('on'); }
+  const b = e.target.closest('.bulb'); if (b) b.classList.toggle('on');
+  const lt = e.target.closest('.tile.light'); if (lt && !e.target.closest('.pw')) lt.classList.toggle('on');
+  const ok = e.target.closest('.ok,.toast b'); if (ok) (ok.closest('.toast') || ok.closest('.tile')).style.display = 'none';
+});
+for (const id of ['mode', 'style']) $('#' + id).addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  $('#' + id).querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === btn));
+  if (id === 'mode') document.documentElement.classList.toggle('dark', btn.dataset.v === 'dark');
+  else document.documentElement.classList.toggle('styleB', btn.dataset.v === 'B');
+});
+</script>
+</body></html>

@@ -1,0 +1,181 @@
+<!doctype html><meta charset="utf-8"><title>mock dashboard 2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=block">
+<style>
+:root{--ink:#1c2228;--mut:#5b6670;--bg:#eef1f4;--c:#2f5fa8;--i:#b0548a;--g:#1f6b4f}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:#5d636a;font-family:Manrope,sans-serif;color:var(--ink);padding:20px}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga'}
+.fill{font-variation-settings:'FILL' 1}
+.screen{width:1440px;height:960px;background:var(--bg);border-radius:28px;display:grid;grid-template-rows:150px 1fr 80px;overflow:hidden}
+.box{background:#fff;border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.05),0 6px 16px rgba(40,50,60,.05);position:relative;overflow:hidden}
+.sh{font:700 18px Manrope;margin:0 4px}
+/* ── πάνω: ημερομηνία/ώρα · άτομα · σπίτι/καιρός ── */
+.top{display:grid;grid-template-columns:270px 1fr 1fr 330px;gap:16px;padding:20px 24px 10px;align-items:stretch}
+.when{display:flex;flex-direction:column;justify-content:center;padding-left:4px}
+.when .clock{font:700 50px Manrope;letter-spacing:-2px;line-height:1}
+.when .date{font:600 17px Manrope;color:var(--mut);margin-top:6px}
+.pc{display:flex;flex-direction:column;justify-content:flex-end;padding:0 16px 12px}
+.pc .tile{position:absolute;inset:0}.pc .tile svg{position:absolute;inset:0;width:100%;height:100%}
+.pc .fade{position:absolute;inset:0;background:linear-gradient(90deg,#fff 42%,rgba(255,255,255,0) 80%)}
+.pc .z{position:relative}
+.pc .hd{display:flex;align-items:center;gap:8px;font:700 15px Manrope;margin-bottom:auto;padding-top:12px}
+.pc .av{width:32px;height:32px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 14px Manrope}
+.pc .st{font:800 26px Manrope;letter-spacing:-.6px;line-height:1.1}
+.pc .sb{font:600 13px Manrope;color:var(--mut)}
+.pin{position:absolute;transform:translate(-50%,-50%)}
+.home{width:28px;height:28px;border-radius:50%;background:#fff;color:#55616c;display:grid;place-items:center;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.dot{width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.car{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.25);background:#fff}
+.car .ms{font-size:21px;color:var(--g)}
+.pc.coming{background:var(--g);color:#fff}
+.pc.coming .fade{background:linear-gradient(90deg,var(--g) 40%,rgba(31,107,79,0) 80%)}
+.pc.coming .sb{color:rgba(255,255,255,.8)}
+.pc .row{display:flex;align-items:flex-end;gap:16px}
+.pc .eta b{display:block;font:800 26px Manrope;letter-spacing:-.8px;line-height:1}.pc .eta span{font:600 12px Manrope;opacity:.8}
+.prog{position:relative;display:flex;gap:4px;align-items:center;margin-top:8px;height:12px;width:62%}
+.prog i{height:7px;border-radius:4px}
+.prog .dn{background:rgba(255,255,255,.35)}.prog .gg{background:#7fe0a8}.prog .o{background:#ffc15e}.prog .r{background:#ff7b6b}
+.prog .me{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;color:var(--g);display:grid;place-items:center}
+.prog .me .ms{font-size:14px;transform:rotate(90deg)}
+.cond{display:grid;grid-template-columns:1fr 1fr;padding:14px 16px;gap:10px}
+.cond .k{display:flex;flex-direction:column;justify-content:center}
+.cond .k + .k{border-left:1px solid #eef1f4;padding-left:14px}
+.cond .l{font:700 12px Manrope;color:var(--mut);letter-spacing:.5px;display:flex;align-items:center;gap:5px}.cond .l .ms{font-size:16px}
+.cond .v{font:500 40px Manrope;letter-spacing:-1.5px;line-height:1.1;display:flex;align-items:center;gap:6px}
+.cond .v .ms{font-size:36px;color:#e0a020}
+.cond .s{font:600 13px Manrope;color:var(--mut)}
+/* ── κύριος χώρος ── */
+main{display:grid;grid-template-columns:290px 1fr 360px;gap:18px;padding:8px 24px 10px;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-height:0}
+.mon{padding:12px 12px 8px}
+.mon .g{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center;font:600 13px Manrope}
+.mon .h{color:var(--mut);font-size:11px}
+.mon .d{position:relative;height:26px;display:grid;place-items:center}
+.mon .d.t{background:#1c2228;color:#fff;border-radius:9px}
+.mon .d i{position:absolute;bottom:-1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--k)}
+.ag{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.ag .hd{font:800 12px Manrope;color:var(--mut);letter-spacing:.6px}
+.ev{display:flex;gap:10px;align-items:center}
+.ev .av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 12px Manrope;color:#fff;flex:none}
+.ev .a{font:600 15px Manrope}.ev .b{font:600 12px Manrope;color:var(--mut)}
+.ag .more{margin-top:auto;font:700 14px Manrope;color:var(--c)}
+.plan{flex:1;min-height:0;background:linear-gradient(180deg,#f7f9fb,#e9eef2)}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.rl{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;font:700 13px Manrope;background:rgba(255,255,255,.93);padding:5px 9px;border-radius:11px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.rl small{font:600 11px Manrope;color:var(--mut)}.rl.lit{background:#fff4d6}
+.plan .open{position:absolute;right:12px;top:12px;height:38px;padding:0 12px;border-radius:12px;background:#fff;display:flex;align-items:center;gap:6px;font:700 13px Manrope;color:var(--c);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.devs{position:relative;height:296px;overflow:hidden;flex:none}
+.devs iframe{position:absolute;left:0;top:0;width:1148px;height:480px;border:0;transform:scale(.615);transform-origin:0 0}
+/* ── δεξιά: ό,τι θέλει προσοχή ── */
+.att{padding:6px}
+.it{display:flex;align-items:center;gap:12px;padding:10px}
+.it+.it{border-top:1px solid #eef1f4}
+.it .ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:23px;flex:none}
+.it .tx{flex:1;min-width:0}.it .a{font:700 15px Manrope}.it .b{font:500 13px Manrope;color:var(--mut)}
+.it .x{font:700 13px Manrope;color:var(--c);padding:9px 12px;border-radius:12px;background:#eef3fa;white-space:nowrap}
+.it .pw{width:40px;height:40px;display:grid;place-items:center;font-size:24px;color:#e0a020}
+.it .tm{font:700 16px Manrope;font-variant-numeric:tabular-nums}
+.qa{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:auto}
+.qa div{height:70px;border-radius:18px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font:700 12px Manrope;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.qa .ms{font-size:26px;color:var(--c)}
+nav{display:flex;align-items:center;gap:12px;padding:0 24px 14px}
+nav div{display:flex;align-items:center;gap:10px;height:58px;padding:0 24px;border-radius:29px;background:#fff;font:700 17px Manrope}
+nav .home2{width:58px;padding:0;justify-content:center;background:#1f6b6b;color:#fff}
+nav .ms{font-size:23px}
+</style>
+<body>
+<div class="screen">
+ <div class="top">
+  <div class="when"><div class="clock">18:07</div><div class="date">Τρίτη 24 Νοεμβρίου</div></div>
+
+  <div class="box pc coming">
+   <div class="tile"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#2a7a5d"/>
+    <path d="M0 55 L100 48" stroke="#3a8b6c" stroke-width="6"/><path d="M70 0 L74 100" stroke="#3a8b6c" stroke-width="3"/><path d="M90 0 L86 100" stroke="#3a8b6c" stroke-width="3"/>
+    <path d="M62 56 L 84 46" stroke="#fff" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round" fill="none"/></svg>
+    <div class="pin" style="left:62%;top:56%"><div class="home ms fill">home</div></div>
+    <div class="pin" style="left:86%;top:44%"><div class="car"><span class="ms fill">directions_car</span></div></div>
+   </div>
+   <div class="fade"></div>
+   <div class="z hd"><div class="av" style="background:var(--c)">C</div>Chris</div>
+   <div class="z row"><div><div class="st">Έρχεται</div><div class="sb">σε 14′ · 12 km</div></div><div class="eta"><b>18:21</b></div></div>
+   <div class="z prog"><i class="dn" style="flex:3"></i><i class="gg" style="flex:1"></i><i class="o" style="flex:.6"></i><i class="gg" style="flex:1.4"></i><i class="r" style="flex:.4"></i><i class="gg" style="flex:1"></i><span class="me" style="left:46%"><span class="ms fill">navigation</span></span></div>
+  </div>
+
+  <div class="box pc">
+   <div class="tile"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="#f2f1ee"/>
+    <path d="M0 45 L100 52" stroke="#fff" stroke-width="6"/><path d="M78 0 L82 100" stroke="#fff" stroke-width="3"/><rect x="86" y="8" width="12" height="22" rx="2" fill="#e2e8dc"/></svg>
+    <div class="pin" style="left:76%;top:58%"><div class="home ms fill">home</div></div>
+    <div class="pin" style="left:82%;top:40%"><div class="dot" style="background:var(--i)"></div></div>
+   </div>
+   <div class="fade"></div>
+   <div class="z hd"><div class="av" style="background:var(--i)">Ι</div>Ιωάννα</div>
+   <div class="z"><div class="st" style="color:#3f7a55">Σπίτι</div><div class="sb">από 16:40</div></div>
+  </div>
+
+  <div class="box cond">
+   <div class="k"><div class="l"><span class="ms fill">home</span>ΜΕΣΑ</div><div class="v">21,4°</div><div class="s">υγρασία 52%</div></div>
+   <div class="k"><div class="l"><span class="ms">location_on</span>ΕΞΩ</div><div class="v"><span class="ms fill">partly_cloudy_night</span>9°</div><div class="s">Μ 13° · Ε 3°</div></div>
+  </div>
+ </div>
+
+ <main>
+  <!-- ΑΡΙΣΤΕΡΑ: ημερολόγιο -->
+  <div class="col">
+   <div class="box mon"><div class="g">
+    <span class="h">Δ</span><span class="h">Τ</span><span class="h">Τ</span><span class="h">Π</span><span class="h">Π</span><span class="h">Σ</span><span class="h">Κ</span>
+    <span></span><span></span><span></span><span></span><span></span><span class="d">1</span><span class="d">2</span>
+    <span class="d">3</span><span class="d">4</span><span class="d">5<i style="--k:#2f5fa8"></i></span><span class="d">6</span><span class="d">7</span><span class="d">8</span><span class="d">9</span>
+    <span class="d">10</span><span class="d">11<i style="--k:#b0548a"></i></span><span class="d">12</span><span class="d">13</span><span class="d">14</span><span class="d">15<i style="--k:#3f9a62"></i></span><span class="d">16</span>
+    <span class="d">17</span><span class="d">18</span><span class="d">19</span><span class="d">20<i style="--k:#2f5fa8"></i></span><span class="d">21</span><span class="d">22</span><span class="d">23</span>
+    <span class="d t">24</span><span class="d">25<i style="--k:#2f5fa8"></i></span><span class="d">26</span><span class="d">27</span><span class="d">28<i style="--k:#3f9a62"></i></span><span class="d">29</span><span class="d">30</span>
+   </div></div>
+   <div class="box ag">
+    <div class="hd">ΣΗΜΕΡΑ</div>
+    <div class="ev"><div class="av" style="background:var(--i)">Ι</div><div><div class="a">Γυμναστήριο</div><div class="b">19:30</div></div></div>
+    <div class="hd">ΑΥΡΙΟ</div>
+    <div class="ev"><div class="av" style="background:var(--c)">C</div><div><div class="a">Οδοντίατρος</div><div class="b">10:00</div></div></div>
+    <div class="ev"><div class="av" style="background:#3f9a62">★</div><div><div class="a">Γενέθλια Μαρίας</div><div class="b">όλη μέρα</div></div></div>
+    <div class="hd">ΠΕΜΠΤΗ</div>
+    <div class="ev"><div class="av" style="background:var(--i)">Ι</div><div><div class="a">Κομμωτήριο</div><div class="b">17:00</div></div></div>
+    <div class="more">Όλο το ημερολόγιο</div>
+   </div>
+  </div>
+
+  <!-- ΚΕΝΤΡΟ: σπίτι + συσκευές -->
+  <div class="col">
+   <div class="box plan">
+    <svg viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
+     <g stroke="#c4ccd4" stroke-width="2">
+      <path d="M110 150 L300 60 L490 150 L300 240 Z" fill="#f9fafb"/>
+      <path d="M110 150 L110 178 L300 268 L490 178 L490 150" fill="#e3e8ed"/>
+      <path d="M300 240 L300 268" fill="none"/><path d="M205 105 L395 195" fill="none"/><path d="M255 82 L160 127" fill="none"/>
+     </g>
+     <path d="M205 105 L300 60 L350 84 L255 129 Z" fill="#ffe9a8" opacity=".85"/>
+    </svg>
+    <div class="rl lit" style="left:45%;top:22%">Σαλόνι<small>21,6° · 1 φως</small></div>
+    <div class="rl" style="left:60%;top:56%">Υπνοδωμάτιο<small>19,2° · 66%</small></div>
+    <div class="rl" style="left:25%;top:46%">Κουζίνα<small>20,8°</small></div>
+    <div class="open"><span class="ms">open_in_full</span>Δωμάτια</div>
+   </div>
+   <div class="devs"><iframe src="index.html?only=wall-ac-card,wall-heater-card,wall-dehumidifier-card,wall-purifier-card,wall-boiler-card,wall-lock-card,wall-switch-card"></iframe></div>
+  </div>
+
+  <!-- ΔΕΞΙΑ: ό,τι θέλει την προσοχή μας -->
+  <div class="col">
+   <div class="sh">Τώρα</div>
+   <div class="box att">
+    <div class="it"><div class="ic ms fill" style="background:#fdeee0;color:#c0602a">shopping_cart</div><div class="tx"><div class="a">Λίστα αγορών · 3</div><div class="b">γάλα, ψωμί, απορρυπαντικό</div></div><div class="x">Στείλε</div></div>
+    <div class="it"><div class="ic ms fill" style="background:#e6f0fb;color:#3d8fe6">humidity_low</div><div class="tx"><div class="a">Υγρασία υπνοδωματίου 66%</div><div class="b">αφυγραντήρας σε λειτουργία</div></div></div>
+   </div>
+   <div class="sh">Σε λειτουργία</div>
+   <div class="box att">
+    <div class="it"><div class="ic ms fill" style="background:#e3f1e8;color:#3f9a62">local_laundry_service</div><div class="tx"><div class="a">Πλυντήριο</div><div class="b">Cotton 40° · τέλος 18:49</div></div><div class="tm">0:42</div></div>
+    <div class="it"><div class="ic ms fill" style="background:#fdeee0;color:#e0702a">heat</div><div class="tx"><div class="a">Κλιματιστικό</div><div class="b">θέρμανση · 22°</div></div><span class="ms pw" style="color:#e0702a">power_settings_new</span></div>
+    <div class="it"><div class="ic ms fill" style="background:#fdf3d6;color:#e0a020">lightbulb</div><div class="tx"><div class="a">Φως σαλονιού</div><div class="b">63%</div></div><span class="ms pw">power_settings_new</span></div>
+   </div>
+   <div class="qa"><div><span class="ms">add_shopping_cart</span>Στη λίστα</div><div><span class="ms">chat</span>Μήνυμα</div><div><span class="ms">bedtime</span>Καληνύχτα</div><div><span class="ms">logout</span>Φεύγουμε</div></div>
+  </div>
+ </main>
+ <nav><div class="home2 ms fill">home</div><div><span class="ms">meeting_room</span>Δωμάτια</div><div><span class="ms">calendar_month</span>Ημερολόγιο</div><div><span class="ms">sync</span>Αυτοματισμοί</div><div><span class="ms">music_note</span>Μουσική</div></nav>
+</div>
+</body>

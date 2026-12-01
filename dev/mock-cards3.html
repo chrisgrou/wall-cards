@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall Cards · mockups v3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL@20..48,400,0..1&display=block">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#1c2228;--mut:#5f6b76;--faint:#9aa4ad;--line:#e6eaee;--chip:#eef1f4;--shadow:0 1px 3px rgba(0,0,0,.05),0 6px 16px rgba(40,50,60,.06);--c:#2f5fa8;--i:#b0548a;--ok:#3f8a5c;--nav:#1f6b4f;--u:148px;--gap:12px}
+.dark{--bg:#0f1316;--card:#1b2127;--ink:#e9eef2;--mut:#93a0ab;--faint:#5f6b76;--line:#2a323a;--chip:#252d35;--shadow:0 1px 2px rgba(0,0,0,.4);--ok:#6cc08e}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Manrope,sans-serif;background:var(--bg);color:var(--ink)}
+.ms{font-family:'Material Symbols Rounded';font-weight:400;font-style:normal;line-height:1;font-feature-settings:'liga';display:inline-block}
+.fill{font-variation-settings:'FILL' 1}
+.bar{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:10px;padding:12px 24px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar h1{font:800 18px Manrope;margin:0 14px 0 0}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:3px}
+.seg button{border:0;background:none;font:700 14px Manrope;color:var(--mut);height:36px;padding:0 14px;border-radius:11px;cursor:pointer}
+.seg button.sel{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+section{padding:22px 24px 6px}
+section>h2{font:800 20px Manrope;margin:0 0 4px}
+section>p{font:500 14px Manrope;color:var(--mut);margin:0 0 14px;max-width:960px}
+.wrap{display:flex;flex-wrap:wrap;gap:var(--gap);align-items:flex-start}
+.lbl{font:700 12px Manrope;color:var(--faint);letter-spacing:.5px;margin:0 0 6px 4px;text-transform:uppercase}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.W2{width:calc(var(--u)*2 + var(--gap))}
+
+/* ── Καιρός: ουρανός με κίνηση, τώρα + 3 ημέρες ── */
+.wx{height:calc(var(--u)*1.25);color:#fff;background:linear-gradient(180deg,#5c7fa6,#9db6cf);display:flex;flex-direction:column;padding:14px 16px}
+.wx.night{background:linear-gradient(180deg,#1d2a44,#3d5274)}
+.wx .sky{position:absolute;inset:0;pointer-events:none}
+.wx .cloud{position:absolute;width:120px;height:40px;border-radius:40px;background:rgba(255,255,255,.75);filter:blur(1px);animation:drift 38s linear infinite}
+.wx .cloud::before,.wx .cloud::after{content:'';position:absolute;background:inherit;border-radius:50%}
+.wx .cloud::before{width:56px;height:56px;left:18px;top:-26px}.wx .cloud::after{width:42px;height:42px;left:60px;top:-18px}
+@keyframes drift{from{transform:translateX(-160px)}to{transform:translateX(380px)}}
+.wx .star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.2}}
+.wx .moon{position:absolute;right:26px;top:16px;width:44px;height:44px;border-radius:50%;box-shadow:-10px 4px 0 0 #f4efd8;transform:rotate(-20deg)}
+.wx .drop{position:absolute;top:-10px;width:1.5px;height:12px;background:rgba(255,255,255,.6);animation:rain .9s linear infinite}
+@keyframes rain{to{transform:translateY(220px)}}
+.wx .z{position:relative}
+.wx .now{display:flex;align-items:flex-start;gap:12px}
+.wx .t{font:500 56px Manrope;letter-spacing:-3px;line-height:.95;text-shadow:0 1px 6px rgba(0,0,0,.2)}
+.wx .d{font:700 14px Manrope;line-height:1.35;padding-top:6px;text-shadow:0 1px 4px rgba(0,0,0,.25)}
+.wx .d small{display:block;font:600 12px Manrope;opacity:.85}
+.wx .fc{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.wx .fc div{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.18);backdrop-filter:blur(4px);font:700 12px Manrope}
+.wx .fc .ms{font-size:22px}.wx .fc b{font:800 13px Manrope}.wx .fc small{opacity:.8;font-weight:600}
+
+/* ── Συνθήκες σπιτιού: ίδιο στιλ θερμοκρασίας, υγρασία δεξιά, CO2/VOC, 24ωρο ── */
+.home{height:calc(var(--u)*1.25);padding:14px 16px 0;display:flex;flex-direction:column}
+.home .top{display:flex;align-items:flex-start;justify-content:space-between}
+.home .t{font:500 56px Manrope;letter-spacing:-3px;line-height:.95}
+.home .h{text-align:right}.home .h b{font:600 26px Manrope;letter-spacing:-1px;color:#3d8fe6}
+.tr{display:inline-flex;align-items:center;gap:2px;margin-top:4px;padding:2px 7px 2px 4px;border-radius:9px;font:800 11px Manrope;white-space:nowrap}
+.tr .ms{font-size:15px}.tr.dn{background:color-mix(in srgb,#3d8fe6 16%,var(--card));color:#2f6fb5}.tr.up{background:color-mix(in srgb,#e0702a 16%,var(--card));color:#c0602a}
+.aq{display:flex;gap:8px;margin-top:8px}
+.aq div{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:11px;background:var(--chip);font:700 12px Manrope;color:var(--mut)}
+.aq i{width:8px;height:8px;border-radius:50%;background:var(--q)}
+.aq b{color:var(--ink);font-weight:800}
+.home svg{flex:1;width:calc(100% + 32px);margin:4px -16px 0;min-height:30px}
+.home .tl{fill:none;stroke:#e0702a;stroke-width:2.5}.home .ta{fill:url(#gt)}.home .hl{fill:none;stroke:#3d8fe6;stroke-width:2;stroke-dasharray:4 4;opacity:.8}
+
+/* ── TILE Α (με −/+) ── */
+.tile{--a:#7a858f;width:var(--u);height:var(--u);padding:11px 11px 10px;display:flex;flex-direction:column;cursor:pointer;transition:background .4s}
+.tile .ico{font-size:30px;color:var(--faint);transition:color .4s}
+.tile .pw{position:absolute;right:5px;top:5px;width:40px;height:40px;display:grid;place-items:center;font-size:22px;color:var(--faint)}
+.tile .nm{margin-top:auto;font:700 13px Manrope;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font:800 25px Manrope;letter-spacing:-.8px;line-height:1.05;white-space:nowrap}
+.tile .v small{font:700 12px Manrope;color:var(--mut);letter-spacing:0}
+.tile .s{font:600 12px Manrope;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .ft{display:flex;gap:6px;margin-top:6px}
+.tile .ft b{flex:1;height:32px;border-radius:10px;background:var(--chip);display:grid;place-items:center;font:500 20px Manrope}
+.tile .pg{height:5px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}.tile .pg i{display:block;height:100%;width:var(--p);background:var(--a);border-radius:3px}
+.tile.on .ico,.tile.on .pw{color:var(--a)}
+.tile.on{background:linear-gradient(160deg,var(--card) 35%,color-mix(in srgb,var(--a) 18%,var(--card)))}
+.tile.on .ft b{background:color-mix(in srgb,var(--a) 12%,var(--card))}
+.tile.att{background:var(--a);color:#fff}.tile.att :is(.nm,.s,.v small,.ico,.pw){color:rgba(255,255,255,.9)!important}
+.t-ac{--a:#e0702a}.t-bo{--a:#e46a2c}.t-wh{--a:#d9573b}.t-pu{--a:#2f86d9}.t-wa{--a:#2f9a76}.t-dr{--a:#c98a1e}.t-dw{--a:#3a8fa6}.t-de{--a:#3d7fe0}.t-va{--a:#7a5fd0}.t-3d{--a:#d0662f}.t-pr{--a:#4e6f8a}.t-nw{--a:#2f9a76}
+.on.t-bo .ico,.on.t-wh .ico,.on.t-3d .ico{animation:flick 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes flick{25%{transform:scale(1.06,.95)}50%{transform:scale(.96,1.05)}}
+.on.t-pu .ico,.on.t-dr .ico{animation:spin 2.6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.on.t-wa .ico,.on.t-dw .ico,.on.t-pr .ico{animation:wob .5s ease-in-out infinite}@keyframes wob{25%{transform:translate(-1px,1px)}75%{transform:translate(1px,-1px)}}
+.on.t-de .ico{animation:drop 1.8s ease-in infinite}@keyframes drop{0%{transform:translateY(-4px);opacity:.3}40%{opacity:1}100%{transform:translateY(4px);opacity:.3}}
+.on.t-ac .ico{animation:wave 2.2s ease-in-out infinite}@keyframes wave{50%{transform:translateY(-3px)}}
+.on.t-va .ico{animation:roam 4s ease-in-out infinite}@keyframes roam{25%{transform:translateX(-3px) rotate(-8deg)}75%{transform:translateX(3px) rotate(8deg)}}
+.on.t-nw .ico{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.spark{display:block;width:100%;height:20px;margin-top:4px}
+
+/* ── Σελίδα ── */
+.page{width:1440px;height:960px;border-radius:28px;background:var(--bg);display:grid;grid-template-columns:340px 1fr 340px;overflow:hidden;box-shadow:0 0 0 1px var(--line);zoom:.62}
+.page aside,.page .right{padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.page aside{background:color-mix(in srgb,var(--card) 45%,var(--bg));border-right:1px solid var(--line)}
+.page .W2,.page aside .box{width:100%}
+.today{padding:14px 16px 10px}.clock{font:700 52px Manrope;letter-spacing:-2px;line-height:1}.date{font:600 15px Manrope;color:var(--mut);margin-top:2px}
+.ag{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.ev{display:flex;align-items:center;gap:10px;font:600 14px Manrope}.ev .k{width:4px;height:24px;border-radius:2px;background:var(--k)}.ev b{font:700 13px Manrope;color:var(--mut);min-width:64px}
+.pc{height:86px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.pc .map{position:absolute;inset:0;opacity:.5}.pc .map svg{width:100%;height:100%}
+.pc .fade{position:absolute;inset:0;background:linear-gradient(90deg,var(--card) 40%,transparent 88%)}
+.pc>.z{position:relative}
+.av{width:40px;height:40px;border-radius:50%;color:#fff;display:grid;place-items:center;font:700 16px Manrope;flex:none}
+.pn{font:700 14px Manrope}.pst{font:800 20px Manrope}.pst small{font:600 12px Manrope;color:var(--mut);margin-left:6px}
+.pc.coming{background:var(--nav);color:#fff}.pc.coming .fade{background:linear-gradient(90deg,var(--nav) 45%,transparent 92%)}
+.pc .eta{position:absolute;right:14px;top:14px;text-align:right;font:800 26px Manrope;line-height:1}.pc .eta small{display:block;font:600 12px Manrope;opacity:.85}
+.pc .sim{position:absolute;left:14px;right:14px;bottom:9px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}.pc .sim i{display:block;height:100%;width:58%;background:#fff;border-radius:3px}
+.locks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.lk{display:flex;align-items:center;gap:10px;padding:10px 12px}.lk .ms{font-size:26px;color:var(--ok)}.lk .n{font:700 13px Manrope}.lk .s{font:600 12px Manrope;color:var(--mut)}
+.cams{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cam{height:76px;border-radius:14px;background:repeating-linear-gradient(135deg,var(--chip) 0 10px,var(--card) 10px 20px);display:grid;place-items:center;font:700 12px Manrope;color:var(--faint)}
+.navr{display:flex;gap:6px}.navr div{flex:1;height:44px;border-radius:14px;display:grid;place-items:center;font-size:23px;color:var(--mut)}.navr .sel{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.page .mid{padding:16px 4px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.plan{flex:1;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 70%,var(--bg)),var(--bg))}
+.plan svg{position:absolute;inset:0;width:100%;height:100%}
+.plan .fl{fill:#fbfcfd;stroke:#c9d1d8}.plan .wl{fill:#e3e8ed;stroke:#c9d1d8}.plan .in{stroke:#c9d1d8;fill:none}
+.dark .plan .fl{fill:#222a31;stroke:#36404a}.dark .plan .wl{fill:#1a2026;stroke:#36404a}.dark .plan .in{stroke:#36404a}
+.rm{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;font:700 13px Manrope;background:color-mix(in srgb,var(--card) 92%,transparent);padding:5px 10px;border-radius:11px;box-shadow:var(--shadow)}
+.rm .t{font:600 12px Manrope;color:var(--mut);display:flex;gap:6px}.rm i{font-style:normal}.cold{color:#3d8fe6!important}.warm{color:#e0702a!important}
+.bulb{position:absolute;transform:translate(-50%,-50%);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:20px;color:var(--faint);box-shadow:var(--shadow)}
+.bulb.on{background:#ffd76a;color:#6b4a00;box-shadow:0 0 0 7px rgba(255,215,106,.3),0 0 30px rgba(255,200,80,.75)}
+.glow{position:absolute;transform:translate(-50%,-50%);width:220px;height:150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,215,106,.5),transparent)}
+.under{display:grid;grid-template-columns:repeat(4,1fr) 1.15fr;gap:var(--gap)}.page .mid{min-width:0}
+.qa{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:8px}
+.qa div{border-radius:16px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:6px;font:700 13px Manrope}
+.qa .ms{font-size:22px;color:var(--c)}
+.grp{font:800 12px Manrope;color:var(--faint);letter-spacing:.5px;margin:2px 4px -4px}
+.two{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--gap)}
+.page .two .tile,.page .under .tile{width:auto;height:auto;aspect-ratio:1}
+.nt{display:flex;align-items:center;gap:10px;height:56px;padding:0 8px 0 14px;border-radius:18px;background:#c98a1e;color:#fff}
+.nt .ms{font-size:24px}.nt .tx{flex:1;font:700 14px Manrope}.nt .tx small{display:block;font:600 12px Manrope;opacity:.85}
+.nt b{height:40px;padding:0 14px;border-radius:13px;background:rgba(255,255,255,.22);display:grid;place-items:center;font:800 13px Manrope}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ppl .pc{width:auto}
+.page aside .wx{height:calc(var(--u)*1.5)}
+
+/* στιλ B: γεμάτο χρώμα όταν λειτουργεί */
+.styleB .tile.on{background:var(--a);color:#fff}
+.styleB .tile.on :is(.ico,.pw,.nm,.s,.v small){color:rgba(255,255,255,.92)}
+.styleB .tile.on .ft b{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55);color:#fff}
+.styleB .tile.on .pg{background:rgba(255,255,255,.3)}.styleB .tile.on .pg i{background:#fff}
+/* −/+ με ορατό περίγραμμα, πατιούνται χωρίς να αλλάζουν την κάρτα */
+.tile .ft b{border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);background:var(--card);cursor:pointer;transition:transform .1s}
+.tile .ft b:active{transform:scale(.94)}
+.tile.on .ft b{border-color:color-mix(in srgb,var(--a) 55%,transparent);background:var(--card)}
+.tile .pw{cursor:pointer}
+/* περιοχή κατάστασης πάνω δεξιά */
+.stat{padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.stat .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat .m{display:flex;flex-direction:column;gap:1px}
+.stat .m .ms{font-size:20px}
+.stat .m b{font:800 18px Manrope;letter-spacing:-.4px}.stat .m small{font:600 11px Manrope;color:var(--mut)}
+.stat .bar2{height:4px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:3px}.stat .bar2 i{display:block;height:100%;border-radius:2px}
+.stat .nt{border-radius:14px;height:50px}
+/* αυτοκίνητο */
+.car2{height:86px;display:flex;align-items:center;gap:12px;padding:0 14px}
+.car2 .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--chip);font-size:26px;color:#c0392b;flex:none}
+.car2 .n{font:700 14px Manrope}.car2 .b{font:800 20px Manrope}.car2 .b small{font:600 12px Manrope;color:var(--mut);margin-left:4px}
+.car2 .bat{width:100%;height:6px;border-radius:3px;background:var(--line);margin-top:4px;overflow:hidden}.car2 .bat i{display:block;height:100%;width:78%;background:#3f9a62;border-radius:3px}
+.car2 .act{margin-left:auto;display:flex;gap:6px}
+.car2 .act span{width:40px;height:40px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);display:grid;place-items:center;font-size:20px;color:var(--mut)}
+.car2 .chg{color:#3f9a62}
+.ppl{grid-template-columns:1fr 1fr 1fr!important}
+
+/* v4: ημερολόγιο μήνα */
+.today .mon{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;text-align:center;font:600 13px Manrope;margin-top:10px}
+.today .mon .h{color:var(--faint);font-size:11px;font-weight:700}
+.today .mon .d{position:relative;height:25px;display:grid;place-items:center}
+.today .mon .d.t{background:var(--ink);color:var(--card);border-radius:8px}
+.today .mon .d i{position:absolute;bottom:0;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--k)}
+/* άτομα + αυτοκίνητα: 2 στήλες, 2 γραμμές */
+.ppl2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:86px 60px;gap:10px 12px}
+.ppl2 .pc{width:auto}
+.car3{display:flex;align-items:center;gap:10px;padding:0 12px}
+.car3 .ci{font-size:28px}.car3 .cx{flex:1;min-width:0}
+.car3 .n{font:700 13px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.car3 .n small{font-weight:600;color:var(--mut)}
+.car3 .bat{height:5px;border-radius:3px;background:var(--line);margin-top:5px;overflow:hidden}.car3 .bat i{display:block;height:100%;background:#3f9a62;border-radius:3px}
+.car3 .cv{font:800 18px Manrope;text-align:right;line-height:1.05}.car3 .cv small{display:block;font:600 11px Manrope;color:var(--mut)}
+.car3 .cb{width:38px;height:38px;border-radius:11px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);display:grid;place-items:center;font-size:20px;color:var(--mut)}
+.car3 .fuel{display:flex;align-items:center;gap:4px;font:600 12px Manrope;color:var(--mut);margin-top:3px;white-space:nowrap}.car3 .fuel .ms{font-size:16px}.car3 .fuel b{color:var(--ink);font-weight:800}
+/* γωνίες της κάτοψης */
+.corner{position:absolute;display:flex;gap:8px}
+.corner.tl{left:12px;top:12px}.corner.tr{right:12px;top:12px}.corner.bl{left:12px;bottom:12px}
+.chip{display:flex;align-items:center;gap:6px;height:38px;padding:0 12px 0 9px;border-radius:12px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:var(--shadow);font:700 13px Manrope}
+.chip .ms{font-size:19px;color:var(--faint)}.chip b{font-weight:800}.chip small{font:600 11px Manrope;color:var(--mut)}
+.chip.ok .ms{color:var(--ok)}
+.cam2{position:relative;width:118px;height:70px;border-radius:12px;background:linear-gradient(160deg,#55626d,#2b333a);color:#fff;box-shadow:var(--shadow)}
+.cam2 span{position:absolute;left:8px;bottom:6px;font:700 11px Manrope}.cam2 .rec{position:absolute;right:8px;top:8px;width:8px;height:8px;border-radius:50%;background:#ff5b4d}
+/* κάτω από την κάτοψη: κλίμα + εξοπλισμός (2×2 το καθένα) + γρήγορες ενέργειες */
+.bottom{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px}
+.g2{display:grid;grid-template-columns:repeat(2,var(--u));grid-template-rows:repeat(2,var(--u));gap:var(--gap)}
+.page .g2 .tile{width:var(--u);height:var(--u)}
+.qa2{display:grid;grid-template-rows:repeat(4,1fr);gap:8px}
+.qa2 div{border-radius:14px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:8px;padding:0 12px;font:700 13px Manrope}
+.qa2 .ms{font-size:22px;color:var(--c)}
+/* δεξιά: ειδοποιήσεις (4 θέσεις), ψώνια, συσκευές */
+.hd2{display:flex;align-items:center;gap:8px;font:800 14px Manrope;margin-bottom:6px}.hd2 .ms{font-size:20px;color:var(--faint)}.hd2 small{font:800 11px Manrope;color:var(--mut);background:var(--chip);border-radius:8px;padding:1px 7px}
+.notes,.shop{padding:12px}
+.nrow{display:flex;align-items:center;gap:10px;height:48px;padding:0 6px 0 10px;border-radius:13px;background:color-mix(in srgb,var(--n) 10%,var(--card));margin-top:6px}
+.nrow .ms{font-size:21px;color:var(--n)}.nrow .tx{flex:1;min-width:0;font:700 13px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nrow .tx small{display:block;font:600 11px Manrope;color:var(--mut)}
+.nrow b{height:34px;padding:0 12px;border-radius:11px;background:rgba(255,255,255,.25);display:grid;place-items:center;font:800 12px Manrope}
+.nrow.hot{background:var(--n);color:#fff}.nrow.hot .ms,.nrow.hot small{color:rgba(255,255,255,.9)}
+.nrow.empty{background:none;border:1.5px dashed var(--line);color:var(--faint);justify-content:center}
+.shop .add{margin-left:auto;width:32px;height:32px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);display:grid;place-items:center;font-size:20px;color:var(--c)}
+.shop label{display:flex;align-items:center;gap:10px;height:34px;font:600 14px Manrope;border-top:1px solid var(--line)}
+.cb2{width:20px;height:20px;border-radius:6px;border:2px solid var(--faint)}.cb2.done{background:#3f9a62;border-color:#3f9a62}
+.page .right .two .tile{width:auto;height:auto;aspect-ratio:1}
+.mus{margin-top:auto;display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;gap:8px 12px;padding:12px}
+.mus .art{width:52px;height:52px;border-radius:12px;background:linear-gradient(140deg,#c0653a,#6b2d1a);display:grid;place-items:center;color:#fff}.mus .art .ms{font-size:26px}
+.mus .mt{min-width:0}.mus .mt b{display:block;font:800 14px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mus .mt small{font:600 12px Manrope;color:var(--mut)}
+.mus .mp{height:4px;border-radius:2px;background:var(--line);margin-top:7px;overflow:hidden}.mus .mp i{display:block;height:100%;width:38%;background:#c0653a}
+.mus .mc{grid-column:1/3;display:flex;justify-content:space-around;align-items:center}.mus .mc .ms{font-size:28px;color:var(--mut)}
+.mus .mc .pp{width:44px;height:44px;border-radius:50%;background:#c0653a;color:#fff;display:grid;place-items:center;font-size:26px}
+</style></head>
+<body>
+<div class="bar"><h1>Mockups v3</h1>
+ <div class="seg" id="mode"><button data-v="light" class="sel">Φωτεινό</button><button data-v="dark">Σκούρο</button></div><div class="seg" id="sty"><button data-v="A" class="sel">Στιλ A · απαλό</button><button data-v="B">Στιλ B · γεμάτο χρώμα</button></div></div>
+
+<section><h2>1 · Καιρός</h2><p>Μία κάρτα: ουρανός που κινείται ανάλογα με τον καιρό (σύννεφα, βροχή, αστέρια/φεγγάρι τη νύχτα), τρέχουσες συνθήκες και 3 ημέρες. Χωρίς «ΕΞΩ» ή τοποθεσία.</p>
+ <div class="wrap"><div><div class="lbl">ημέρα · συννεφιά</div><div id="w1"></div></div><div><div class="lbl">νύχτα · βροχή</div><div id="w2"></div></div></div></section>
+
+<section><h2>2 · Συνθήκες σπιτιού</h2><p>Ίδιο στιλ θερμοκρασίας με τον καιρό. Υγρασία δεξιά. CO₂ και VOC με τελεία χρώματος (πράσινο/κίτρινο/κόκκινο). Βελάκι τάσης μόνο όταν κάτι αλλάζει γρήγορα. Το 24ωρο από κάτω.</p>
+ <div class="wrap"><div><div class="lbl">ήσυχο</div><div id="h1"></div></div><div><div class="lbl">με γρήγορη αλλαγή και CO₂ ψηλό</div><div id="h2"></div></div></div></section>
+
+<section><h2>3 · Συσκευές (Α, με −/+)</h2><p>Χρωματιστό εικονίδιο χωρίς πλαίσιο, ⏻ πάνω δεξιά, και κάτω −/+ ή μπάρα προόδου.</p>
+ <div class="wrap" id="tiles"></div></section>
+
+<section><h2>4 · Όλα μαζί</h2><p>Πάνω αριστερά: ώρα, μήνας και ατζέντα· από κάτω καιρός και συνθήκες σπιτιού. Στο κέντρο: άτομα με τα αυτοκίνητά τους από κάτω, η κάτοψη με κλειδαριές, κατανάλωση και κάμερες στις γωνίες, και κάτω Κλίμα, Εξοπλισμός και γρήγορες ενέργειες. Δεξιά: ειδοποιήσεις (4 θέσεις), ψώνια, συσκευές.</p><div id="page"></div></section>
+<div style="height:40px"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const I = (n, f = 1, c = '') => `<span class="ms${f ? ' fill' : ''} ${c}">${n}</span>`;
+const weather = (night) => `<div class="box wx W2 ${night ? 'night' : ''}"><div class="sky">
+   ${night ? Array.from({ length: 22 }, (_, i) => `<i class="star" style="left:${(i * 37) % 100}%;top:${(i * 23) % 45}%;animation-delay:${i % 5 * .6}s"></i>`).join('') + '<div class="moon"></div>'
+      + Array.from({ length: 26 }, (_, i) => `<i class="drop" style="left:${(i * 41) % 100}%;animation-delay:${(i % 9) * .1}s"></i>`).join('')
+      : '<div class="cloud" style="top:30px"></div><div class="cloud" style="top:70px;animation-delay:-18s;opacity:.6;transform:scale(.8)"></div>'}</div>
+  <div class="z now"><div class="t">${night ? '7°' : '13°'}</div><div class="d">${night ? 'Βροχή' : 'Συννεφιά'}<small>${night ? 'Ε 4° · Μ 11° · σταματά 23:00' : 'Ε 5° · Μ 14° · βροχή αύριο'}</small></div></div>
+  <div class="z fc">${[['Τετ', 'rainy', '11°', '4°'], ['Πεμ', 'ac_unit', '6°', '−1°'], ['Παρ', 'partly_cloudy_day', '10°', '2°']].map(([d, i, h, l]) => `<div>${I(i)}<span>${d}<br><small>${l}</small> <b>${h}</b></span></div>`).join('')}</div></div>`;
+const T = [19.6, 19.4, 19.2, 19.1, 19.0, 19.0, 19.3, 20.2, 20.9, 21.2, 21.0, 20.8, 21.1, 21.4, 21.6, 21.5, 21.2, 21.0, 21.3, 21.6, 21.5, 21.4, 21.4, 21.4];
+const H = [55, 56, 57, 57, 58, 58, 58, 56, 53, 51, 50, 50, 51, 52, 52, 53, 54, 54, 53, 52, 52, 52, 52, 52];
+const path = (a, lo, hi) => a.map((v, i) => `${i ? 'L' : 'M'}${(i / (a.length - 1) * 300).toFixed(1)} ${(40 - (v - lo) / (hi - lo) * 34).toFixed(1)}`).join(' ');
+const home = (alert) => `<div class="box home W2"><div class="top"><div><div class="t">21,4°</div>${alert ? `<span class="tr dn">${I('south_east')}−0,8°/ώρα</span>` : ''}</div>
+   <div class="h"><b>52%</b><br>${alert ? `<span class="tr up">${I('north_east')}+6%/ώρα</span>` : ''}</div></div>
+  <div class="aq"><div><i style="--q:${alert ? '#e0702a' : '#3f9a62'}"></i>CO₂ <b>${alert ? '1240' : '620'}</b></div><div><i style="--q:#3f9a62"></i>VOC <b>χαμηλά</b></div></div>
+  <svg viewBox="0 0 300 42" preserveAspectRatio="none"><defs><linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0702a" stop-opacity=".22"/><stop offset="1" stop-color="#e0702a" stop-opacity="0"/></linearGradient></defs>
+  <path class="ta" d="${path(T, 18.5, 22)} L300 42 L0 42Z"/><path class="tl" d="${path(T, 18.5, 22)}"/><path class="hl" d="${path(H, 45, 62)}"/></svg></div>`;
+const tile = (t, st, ic, nm, v, s = '', ex = '', pw = true) => `<div class="box tile ${t} ${st}">${I(ic, 1, 'ico')}${pw ? '<span class="ms pw">power_settings_new</span>' : ''}<div class="nm">${nm}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}${ex}</div>`;
+const PM = '<div class="ft"><b>−</b><b>+</b></div>', PG = (p) => `<div class="pg"><i style="--p:${p}%"></i></div>`;
+const CLIMA = () => [tile('t-ac', 'on', 'heat', 'Κλιματιστικό', '22°', '', PM), tile('t-bo', '', 'local_fire_department', 'Λέβητας', '21°<small> σβηστός</small>', '', PM),
+  tile('t-de', 'on', 'water_drop', 'Αφυγραντήρας', '66%<small> → 55</small>', '', PM), tile('t-pu', '', 'mode_fan', 'Καθαριστής', '<small>σβηστός</small>', 'PM2.5 · 8')];
+const HOME = () => [tile('t-wh', 'on', 'water_heater', 'Θερμοσίφωνας', '9′<small> απομένουν</small>', '', PG(40)), tile('t-wa', 'on', 'local_laundry_service', 'Πλυντήριο', '0:42', 'Cotton 40°', PG(65), false),
+  tile('t-dr', 'att', 'cyclone', 'Στεγνωτήριο', 'Τελείωσε', 'πάτα για ΟΚ', '', false), tile('t-dw', '', 'dishwasher', 'Πιάτα', '<small>ανενεργό</small>', '', '', false)];
+const spark = '<svg class="spark" viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M0 15 L10 13 L20 14 L30 8 L40 11 L50 5 L60 9 L70 7 L80 12 L90 6 L100 8" fill="none" stroke="#2f9a76" stroke-width="2"/></svg>';
+const EQUIP = () => [tile('t-va', 'on', 'robot_2', 'Σκούπα', 'Σαλόνι', 'καθαρίζει · 64%', PG(35)), tile('t-3d', 'on', 'view_in_ar', 'Εκτυπωτής 3D', '1:54', 'στρώση 82/240', PG(34)),
+  tile('t-pr', '', 'print', 'Εκτυπωτής', '<small>έτοιμος</small>', 'μελάνι 18%', '', false), tile('t-nw', 'on', 'router', 'Δίκτυο', '940', 'Mbps · 32 συσκευές', spark, false)];
+
+$('#w1').innerHTML = weather(false); $('#w2').innerHTML = weather(true);
+$('#h1').innerHTML = home(false); $('#h2').innerHTML = home(true);
+$('#tiles').innerHTML = [...CLIMA(), ...HOME(), ...EQUIP()].join('');
+const MAP = (x, y, g) => `<div class="map"><svg viewBox="0 0 200 86" preserveAspectRatio="none"><rect width="200" height="86" fill="#ecebe6"/><path d="M0 34 L200 44" stroke="#fff" stroke-width="7"/><path d="M130 0 L136 86" stroke="#fff" stroke-width="5"/><path d="M0 72 L200 66" stroke="#e8dfcc" stroke-width="8"/>
+  <circle cx="${x}" cy="${y}" r="7" fill="${g ? '#1f6b4f' : '#55616c'}" stroke="#fff" stroke-width="3"/></svg></div><div class="fade"></div>`;
+const MONTH = () => {
+  const ev = { 5: 'var(--c)', 11: 'var(--i)', 15: '#3f9a62', 20: 'var(--c)', 25: 'var(--c)', 28: '#3f9a62' };
+  const cells = ['Δ', 'Τ', 'Τ', 'Π', 'Π', 'Σ', 'Κ'].map((d) => `<span class="h">${d}</span>`).concat(Array(5).fill('<span></span>'));
+  for (let d = 1; d <= 30; d++) cells.push(`<span class="d${d === 24 ? ' t' : ''}">${d}${ev[d] ? `<i style="--k:${ev[d]}"></i>` : ''}</span>`);
+  return `<div class="mon">${cells.join('')}</div>`;
+};
+const NOTES = [
+  ['#c98a1e', 'cyclone', 'Το στεγνωτήριο τελείωσε', 'πριν 3′', 'ΟΚ', 1],
+  ['#3d8fe6', 'humidity_low', 'Υγρασία υπνοδωματίου 66%', 'ο αφυγραντήρας δουλεύει', '', 0],
+  ['#e0702a', 'local_shipping', 'Παράδοση δέματος', 'σήμερα 14:00–18:00', '', 0],
+];
+$('#page').innerHTML = `<div class="page">
+ <aside>
+  <div class="box today"><div class="clock">18:07</div><div class="date">Τρίτη 24 Νοεμβρίου</div>
+   ${MONTH()}
+   <div class="ag"><div class="ev"><span class="k" style="--k:var(--i)"></span><b>19:30</b>Γυμναστήριο</div><div class="ev"><span class="k" style="--k:var(--c)"></span><b>Αύριο 10:00</b>Οδοντίατρος</div></div></div>
+  ${weather(false)}
+  ${home(false)}
+  <div class="box mus"><div class="art"><span class="ms fill">music_note</span></div><div class="mt"><b>Το τρένο φεύγει στις 8</b><small>Μίκης Θεοδωράκης · Σαλόνι</small><div class="mp"><i></i></div></div>
+   <div class="mc"><span class="ms fill">skip_previous</span><span class="ms fill pp">pause</span><span class="ms fill">skip_next</span></div></div>
+  <div class="navr"><div class="sel ms fill">home</div><div class="ms">calendar_month</div><div class="ms">bolt</div><div class="ms">videocam</div><div class="ms">settings</div></div>
+ </aside>
+ <div class="mid">
+  <div class="ppl2">
+   <div class="box pc coming">${MAP(180, 40, 1)}<div class="z av" style="background:var(--c)">C</div><div class="z"><div class="pn">Chris</div><div class="pst">Έρχεται</div></div><div class="eta">18:21<small>σε 14′</small></div><div class="sim"><i></i></div></div>
+   <div class="box car3"><span class="ms fill ci" style="color:#c0392b">electric_car</span><div class="cx"><div class="n">Tesla Model 3 <small>· οδηγείται</small></div><div class="bat"><i style="width:71%"></i></div></div><div class="cv">71%<small>345 km</small></div><span class="ms cb">mode_heat</span></div>
+   <div class="box pc">${MAP(150, 56)}<div class="z av" style="background:var(--i)">Ι</div><div class="z"><div class="pn">Ιωάννα</div><div class="pst" style="color:var(--ok)">Σπίτι<small>από 16:40</small></div></div></div>
+   <div class="box car3"><span class="ms fill ci" style="color:#5f6b76">directions_car</span><div class="cx"><div class="n">Opel Corsa <small>· σπίτι</small></div><div class="fuel">${I('local_gas_station')}Φθηνότερο πετρέλαιο <b>1,529 €</b> · Εγνατίας</div></div></div>
+  </div>
+  <div class="box plan"><svg viewBox="0 0 900 560" preserveAspectRatio="xMidYMid meet">
+   <path class="fl" stroke-width="2" d="M150 280 L450 130 L750 280 L450 430 Z"/><path class="wl" stroke-width="2" d="M150 280 L150 315 L450 465 L750 315 L750 280 L450 430 Z"/>
+   <path class="in" stroke-width="2" d="M300 205 L600 355 M375 168 L225 243 M525 393 L675 318 M450 430 L450 465"/></svg>
+   <div class="glow" style="left:49%;top:37%"></div>
+   <div class="rm" style="left:44%;top:27%">Σαλόνι<span class="t"><i class="warm">21,6°</i><i>48%</i></span></div><div class="bulb on ms fill" style="left:50%;top:38%">lightbulb</div>
+   <div class="rm" style="left:26%;top:48%">Κουζίνα<span class="t"><i>20,8°</i></span></div><div class="bulb ms" style="left:32%;top:58%">lightbulb</div>
+   <div class="rm" style="left:70%;top:51%">Υπνοδωμάτιο<span class="t"><i class="cold">19,2°</i><i class="warm">66%</i></span></div><div class="bulb ms" style="left:62%;top:62%">lightbulb</div>
+   <div class="rm" style="left:52%;top:72%">Παιδικό<span class="t"><i>20,1°</i></span></div>
+   <div class="corner tl">
+    <div class="chip ok">${I('lock')}Πόρτα</div><div class="chip">${I('door_front', 0)}Είσοδος</div></div>
+   <div class="corner tr">
+    <div class="chip">${I('bolt', 1, '" style="color:#e0a020')}<b>1,2 kW</b><small>8,4 kWh</small></div>
+    <div class="chip">${I('water_drop', 1, '" style="color:#3d8fe6')}<b>126 L</b></div>
+    <div class="chip">${I('local_fire_department', 1, '" style="color:#e46a2c')}<b>1,8 m³</b></div></div>
+   <div class="corner bl"><div class="cam2"><i class="rec"></i><span>Είσοδος</span></div><div class="cam2" style="background:linear-gradient(160deg,#4d5a48,#252b23)"><span>Αυλή</span></div></div>
+  </div>
+  <div class="bottom">
+   <div class="grp">ΚΛΙΜΑ</div><div class="grp">ΕΞΟΠΛΙΣΜΟΣ</div><div></div>
+   <div class="g2">${CLIMA().join('')}</div><div class="g2">${EQUIP().join('')}</div>
+   <div class="qa2"><div>${I('light_mode', 0)}Καλημέρα</div><div>${I('movie', 0)}Ταινία</div><div>${I('bedtime', 0)}Καληνύχτα</div><div>${I('logout', 0)}Φεύγουμε</div></div>
+  </div>
+ </div>
+ <div class="right">
+  <div class="box notes"><div class="hd2">${I('notifications')}Ειδοποιήσεις <small>3</small></div>
+   ${NOTES.map(([c, ic, a, b, x, hot]) => `<div class="nrow${hot ? ' hot' : ''}" style="--n:${c}"><span class="ms fill">${ic}</span><div class="tx">${a}<small>${b}</small></div>${x ? `<b>${x}</b>` : ''}</div>`).join('')}
+   <div class="nrow empty">—</div></div>
+  <div class="box shop"><div class="hd2">${I('shopping_cart')}Ψώνια <small>4</small><span class="add ms">add</span></div>
+   ${['Γάλα', 'Ψωμί', 'Απορρυπαντικό πιάτων', 'Μπανάνες'].map((s, i) => `<label><span class="cb2${i === 3 ? ' done' : ''}"></span>${s}</label>`).join('')}</div>
+  <div class="grp">ΣΥΣΚΕΥΕΣ</div><div class="two">${HOME().join('')}</div>
+ </div>
+</div>`;
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.ft b');
+  if (b) { const v = b.closest('.tile').querySelector('.v'); const m = v.innerHTML.match(/^(\d+)/); if (m) v.innerHTML = v.innerHTML.replace(/^\d+/, +m[1] + (b.textContent.trim() === '+' ? 1 : -1)); return; }
+  const pw = e.target.closest('.pw'); if (pw) { pw.closest('.tile').classList.toggle('on'); return; }
+  const t = e.target.closest('.tile.att'); if (t) t.classList.remove('att');
+});
+$('#sty').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#sty').querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b)); document.documentElement.classList.toggle('styleB', b.dataset.v === 'B'); });
+$('#mode').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; $('#mode').querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b)); document.documentElement.classList.toggle('dark', b.dataset.v === 'dark'); });
+</script>
+</body></html>
