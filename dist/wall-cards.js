@@ -10,7 +10,7 @@
  * Νέα κάρτα = νέα κλάση που κληρονομεί το WallBaseCard + μία γραμμή στο register().
  * Κανόνες και design language: AGENTS.md
  */
-const VERSION = '0.29.1';
+const VERSION = '0.30.0';
 
 /* ───────────────────────── 1. Κοινή βάση ───────────────────────── */
 
@@ -267,7 +267,8 @@ class WallWideCard extends WallBaseCard {
  *
  * Τίτλος: config.title → spec.title → config.label → όνομα του entity.
  * Το σώμα ξαναχτίζεται όταν αλλάξει η κατάσταση της κάρτας (όχι όσο ο χρήστης σέρνει κάτι).
- * Κλείνει με το ✕, με πάτημα έξω, με Escape, ή μόνο του μετά από POPUP_IDLE_MS αδράνειας.
+ * Κλείνει με το ✕, με πάτημα έξω, με Escape, ή μόνο του μετά από POPUP_IDLE_MS αδράνειας
+ * (ή όσο ορίζει το προαιρετικό spec.idle(tab), π.χ. περισσότερο σε καρτέλα που διαβάζεται).
  * Ανοίγει και κλείνει «από» την κάρτα που το κάλεσε. Ένα popup τη φορά.
  */
 const POPUP_IDLE_MS = 30000;
@@ -332,6 +333,29 @@ const POPUP_CSS = `
 .dk .pi,.dk .chips button,.dk .stepper button,.dk .pf button:not(.pri),.dk [style*="background:#fff"],.dk [style*="background: rgb(255, 255, 255)"]{background:#3a434c!important;color:#eef1f3;box-shadow:none!important}
 .dk .tabs button.sel{background:#4a545e;color:#fff}.dk .pf{border-top-color:rgba(255,255,255,.07)}.dk .px:active{background:rgba(255,255,255,.08)}
 .stepper b{min-width:160px;text-align:center;font:400 56px var(--w-font);letter-spacing:-2px;color:var(--acc,var(--w-ink))}
+.ihd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.ihd .grp{margin:0}
+.ib{flex:none;width:44px;height:44px;margin:-10px -10px -10px 0;border-radius:50%;display:grid;place-items:center;font-size:22px;color:var(--w-muted)}
+.ib.sel{color:var(--acc,var(--w-blue))}
+.inf{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:var(--w-track);font:500 15px/1.45 var(--w-font)}
+.ins{display:flex;flex-direction:column;gap:8px}
+.ins>button{display:flex;gap:12px;align-items:flex-start;width:100%;padding:12px 14px;border-radius:16px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06);text-align:left;color:inherit;font:inherit}
+.ins i{flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--c)}
+.ins b{display:block;font:700 16px var(--w-font)}
+.ins span{display:block;margin-top:2px;font:500 15px/1.4 var(--w-font);color:var(--w-muted)}
+.ins dl{margin:10px 0 0;display:grid;gap:8px}.ins dt{font:700 15px var(--w-font);color:var(--w-muted)}.ins dd{margin:2px 0 0;font:500 15px/1.4 var(--w-font)}
+.zb{position:relative;display:flex;height:26px;margin-top:14px;border-radius:9px;background:var(--w-track)}
+.zb i{height:100%;background:var(--c)}.zb i:first-child{border-radius:9px 0 0 9px}.zb i:last-of-type{border-radius:0 9px 9px 0}
+.zb em{position:absolute;top:-5px;bottom:-5px;left:var(--x);width:3px;margin-left:-1.5px;border-radius:2px;background:var(--w-ink)}
+.zl{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:600 15px var(--w-font);color:var(--w-muted)}
+.zl span{display:flex;align-items:center;gap:6px}.zl span::before{content:'';width:12px;height:12px;border-radius:4px;background:var(--c)}
+.gz{position:relative;height:14px;margin:12px 0 0}
+.gz i{position:absolute;top:0;bottom:0;background:var(--c)}.gz i:first-child{border-radius:7px 0 0 7px}.gz i:last-of-type{border-radius:0 7px 7px 0}
+.gz em{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--w-ink)}
+.gz b{position:absolute;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;box-sizing:border-box;border-radius:50%;background:#fff;border:4px solid var(--w-ink);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.gzs{position:relative;height:20px;margin-top:8px;font:600 15px var(--w-font);color:var(--w-muted)}
+.gzs span{position:absolute;transform:translateX(-50%)}.gzs span:first-child{transform:none}.gzs span:last-child{transform:translateX(-100%)}
+.small{margin:10px 0 0;font:500 15px/1.4 var(--w-font);color:var(--w-muted)}
+.dk .ins>button{background:#3a434c;box-shadow:none}.dk .gz b{background:#2c343b}
 `;
 
 let activePopup = null;
@@ -362,7 +386,7 @@ function openPopup(card, spec) {
     sheet.style.setProperty('--dx', `${c.left + c.width / 2 - (s.left + s.width / 2)}px`);
     sheet.style.setProperty('--dy', `${c.top + c.height / 2 - (s.top + s.height / 2)}px`);
   };
-  const wake = () => { clearTimeout(idle); idle = setTimeout(() => p.close(), POPUP_IDLE_MS); };
+  const wake = () => { clearTimeout(idle); idle = setTimeout(() => p.close(), spec.idle?.(tab) || POPUP_IDLE_MS); };
   const onKey = (e) => { if (e.key === 'Escape') p.close(); };
 
   const p = {
@@ -415,6 +439,7 @@ function openPopup(card, spec) {
       b.classList.toggle('sel', t.id === tab);
       b.addEventListener('click', () => {
         tab = t.id;
+        wake();
         nav.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', x === b));
         body.scrollTop = 0;
         p.refresh();
@@ -3368,6 +3393,65 @@ function popFacts(parent, rows) {
   });
   parent.append(g);
 }
+/* Ενότητα με κουμπί «i» στην επικεφαλίδα: το πάτημα δείχνει ή κρύβει μια εξήγηση (όχι hover).
+   open = Set της κάρτας, για να μένει ανοιχτή η εξήγηση όταν ξαναχτίζεται το σώμα */
+function popSectionInfo(p, title, info, open, key) {
+  const s = el('section'), h = el('div', 'ihd');
+  h.append(el('p', 'grp', title));
+  s.append(h);
+  if (info) {
+    const b = el('button', 'ib ms' + (open.has(key) ? ' sel' : ''), 'info'), t = el('p', 'inf', info);
+    b.setAttribute('aria-label', 'Τι σημαίνει');
+    t.hidden = !open.has(key);
+    b.addEventListener('click', () => { open.has(key) ? open.delete(key) : open.add(key); t.hidden = !open.has(key); b.classList.toggle('sel', open.has(key)); });
+    h.append(b);
+    s.append(t);
+  }
+  p.body.appendChild(s);
+  return s;
+}
+/* Συμπεράσματα: [{ id, lvl: warn|info|ok|wait, title, text, rows: [[ετικέτα, κείμενο]] }]· πάτημα = λεπτομέρειες */
+const INSIGHT_COLOR = { warn: 'var(--w-warn)', info: 'var(--w-blue)', ok: 'var(--w-ok)', wait: 'var(--w-faint)' };
+function popInsights(parent, items, open) {
+  const g = el('div', 'ins');
+  items.forEach((it) => {
+    const b = el('button'), body = el('div'), dl = el('dl');
+    b.style.setProperty('--c', INSIGHT_COLOR[it.lvl] || INSIGHT_COLOR.info);
+    body.append(el('b', '', it.title), el('span', '', it.text));
+    (it.rows || []).filter((r) => r && r[1]).forEach(([k, v]) => dl.append(el('dt', '', k), el('dd', '', v)));
+    if (dl.childElementCount) { dl.hidden = !open.has(it.id); body.append(dl); }
+    b.append(el('i'), body);
+    b.addEventListener('click', () => { open.has(it.id) ? open.delete(it.id) : open.add(it.id); dl.hidden = !open.has(it.id); });
+    g.append(b);
+  });
+  parent.append(g);
+}
+/* Κατανομή χρόνου σε ζώνες: [{ label, color, v }]· line = θέση διαχωριστικής γραμμής (0–1) ή null */
+function popZones(parent, zones, line) {
+  const tot = zones.reduce((a, z) => a + z.v, 0) || 1, bar = el('div', 'zb'), lg = el('div', 'zl');
+  zones.forEach((z) => {
+    if (z.v > 0) { const i = el('i'); i.style.cssText = `width:${(100 * z.v) / tot}%;--c:${z.color}`; bar.append(i); }
+    const s = el('span', '', `${z.label} ${Math.round((100 * z.v) / tot)}%`);
+    s.style.setProperty('--c', z.color);
+    lg.append(s);
+  });
+  if (line != null) { const m = el('em'); m.style.setProperty('--x', `${100 * line}%`); bar.append(m); }
+  parent.append(bar, lg);
+}
+/* Κλίμακα lo–hi με χρωματιστές ζώνες ([έως, χρώμα]), γραμμή ορίου και δείκτη της τωρινής τιμής */
+function popGauge(parent, value, { lo, hi, bands, line, marks = [] }) {
+  const w = el('div', 'gz'), sc = el('div', 'gzs'), pos = (v) => (100 * (clamp(v, lo, hi) - lo)) / (hi - lo);
+  let from = lo;
+  bands.forEach(([to, c]) => {
+    const t = Math.min(to, hi), i = el('i');
+    if (t > from) { i.style.cssText = `left:${pos(from)}%;width:${pos(t) - pos(from)}%;--c:${c}`; w.append(i); }
+    from = Math.max(from, t);
+  });
+  if (line != null) { const m = el('em'); m.style.left = `${pos(line)}%`; w.append(m); }
+  if (value != null) { const b = el('b'); b.style.left = `${pos(value)}%`; w.append(b); }
+  marks.forEach((v) => { const s = el('span', '', `${v}°`); s.style.left = `${pos(v)}%`; sc.append(s); });
+  parent.append(w, sc);
+}
 const goPage = (path) => { activePopup?.close(); history.pushState(null, '', path); window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } })); };
 
 /* ── Popups συσκευών με δικά τους entities (με βάση το πρόθεμα του κύριου entity) ── */
@@ -3579,20 +3663,196 @@ function boilerFacts(card, p) {
     ['Αέριο θέρμανσης σήμερα', isNaN(n(I.gasHeat)) ? null : `${fmt(n(I.gasHeat), 1)} kWh`, 'local_fire_department'],
   ]);
 }
+/* ── Ανάλυση λέβητα: στατιστικά από το Boiler Monitor (sensor με attribute monitor: boiler_monitor, που βρίσκεται
+      αυτόματα από το sources.thermostat ή ορίζεται στο monitor_entity) και από το ιστορικό του recorder
+      (ζώνες επιστροφής, ποιότητα δεδομένων). Μόνο ανάγνωση: η ανάλυση δεν στέλνει εντολές. ── */
+const BI_DEW = 55;                 // σημείο δρόσου καυσαερίων φυσικού αερίου, ενδεικτικά
+const BI_ZONES = [[45, '≤45°', 'oklch(0.6 0.13 150)'], [50, '45–50°', 'oklch(0.73 0.14 128)'], [55, '50–55°', 'oklch(0.8 0.14 88)'],
+  [60, '55–60°', 'oklch(0.7 0.15 55)'], [Infinity, '>60°', 'oklch(0.6 0.17 32)']];
+const BI_SETTLE_MS = 6 * 60000;    // μετά την ανάφλεξη το νερό χρειάζεται λίγα λεπτά για να σταθεροποιηθεί
+const BI_IDLE_MS = 180000;         // η καρτέλα Ανάλυση διαβάζεται, μένει ανοιχτή 3′
+const biCache = new Map();
+function boilerMonitor(card) {
+  const c = card._config, states = card._hass?.states || {};
+  if (c.monitor_entity) return states[c.monitor_entity] ? c.monitor_entity : null;
+  if (card._bm && states[card._bm]) return card._bm;
+  if (card._bmAt && Date.now() - card._bmAt < 60000) return null;
+  const cl = boilerIds(c.boiler).climate;
+  if (Object.keys(states).length) card._bmAt = Date.now();
+  card._bm = Object.keys(states).find((k) => k.startsWith('sensor.') && states[k].attributes?.monitor === 'boiler_monitor' && states[k].attributes?.sources?.thermostat === cl) || null;
+  return card._bm;
+}
+/* Χρόνος ανά ζώνη επιστροφής όσο καίει για θέρμανση (χωρίς ζεστό νερό και χωρίς τα πρώτα λεπτά κάθε ανάφλεξης),
+   σταθμισμένος με τη διάρκεια. unavailable / unknown = κενό, όχι μηδέν. series = [επιστροφή, προσαγωγή, φλόγα, ΖΝΧ] */
+function boilerAnalyse(series, from, to) {
+  const num = (v) => { const n = parseFloat(v); return isNaN(n) ? null : n; };
+  const bad = (v) => v == null || v === 'unavailable' || v === 'unknown';
+  const first = Math.max(from, Math.min(...series.map((s) => s[0]?.[0] ?? to)));
+  const times = [...new Set([first, ...series.flatMap((s) => s.map((x) => x[0]))])].filter((t) => t >= first && t < to).sort((a, b) => a - b);
+  const at = series.map(() => 0), cur = series.map(() => null), zones = BI_ZONES.map(() => 0), samples = [];
+  let known = 0, burn = 0, burnS = 0, dtSum = 0, dtW = 0, gaps = 0, wasBad = false, flameStart = null, max = null;
+  times.forEach((t, k) => {
+    series.forEach((s, j) => { while (at[j] < s.length && s[at[j]][0] <= t) cur[j] = s[at[j]++][1]; });
+    const [r, f, fl, dh] = cur, next = times[k + 1] ?? to, isBad = bad(r) || bad(fl);
+    flameStart = fl === 'on' ? flameStart ?? t : null;
+    if (isBad && !wasBad) gaps++;
+    if (!isBad) known += next - t;
+    wasBad = isBad;
+    if (fl !== 'on' || dh === 'on') return;
+    burn += next - t;
+    const start = Math.max(t, flameStart + BI_SETTLE_MS), d = next - start, rv = num(r), fv = num(f);
+    if (d <= 0 || rv == null) return;
+    burnS += d;
+    samples.push([rv, d]);
+    max = max == null ? rv : Math.max(max, rv);
+    zones[BI_ZONES.findIndex(([lim]) => rv <= lim)] += d;
+    if (fv != null) { dtSum += (fv - rv) * d; dtW += d; }
+  });
+  samples.sort((a, b) => a[0] - b[0]);
+  const pct = (q) => { let acc = 0; for (const [v, w] of samples) { acc += w; if (acc >= q * burnS) return v; } return null; };
+  return {
+    first, to, zones, gaps, max, burnH: burn / 36e5, sampledH: burnS / 36e5, avail: to > first ? known / (to - first) : null,
+    avg: burnS ? samples.reduce((a, [v, w]) => a + v * w, 0) / burnS : null, median: pct(0.5), p90: pct(0.9), dt: dtW ? dtSum / dtW : null,
+  };
+}
+async function boilerAnalysis(card, days) {
+  const I = boilerIds(card._config.boiler), key = `${card._config.boiler}:${days}`;
+  const to = Date.now(), from = to - days * 864e5, ids = [I.ret, I.flow, I.flame, I.dhwFlame];
+  let data = null;
+  try {
+    const res = await card._hass.callWS({ type: 'history/history_during_period', start_time: new Date(from).toISOString(), end_time: new Date(to).toISOString(),
+      entity_ids: ids, minimal_response: true, no_attributes: true, significant_changes_only: false });
+    data = boilerAnalyse(ids.map((id) => (res?.[id] || []).map((p) => [Math.max(from, p.lu != null ? p.lu * 1000 : new Date(p.last_updated || p.last_changed).getTime()), String(p.s ?? p.state)])), from, to);
+  } catch (e) { /* χωρίς ιστορικό: η καρτέλα δείχνει μόνο όσα δίνει το Boiler Monitor */ }
+  biCache.set(key, { at: Date.now(), data, err: !data });
+  return data;
+}
+const pcText = (x) => `${Math.round(100 * x)}%`;
+const biConfidence = (h) => (h < 10 ? 'Χαμηλή: λίγες ώρες καύσης μέχρι τώρα' : h < 40 ? 'Μέτρια' : 'Υψηλή');
+const BI_LEVEL = { low: 'Χαμηλή', medium: 'Μέτρια', high: 'Υψηλή' };
+/* Ετυμηγορία άνεσης του Boiler Monitor σε απλά ελληνικά: [επίπεδο, τίτλος, τι σημαίνει, τι μπορείς να κάνεις] */
+const BI_COMFORT = {
+  ok: ['ok', 'Η ρύθμιση ταιριάζει στο σπίτι', 'Το σπίτι μένει κοντά στον στόχο, και με κρύο και με ήπιο καιρό.', 'Τίποτα.'],
+  slope_low: ['warn', 'Με κρύο το σπίτι δεν φτάνει τον στόχο', 'Όσο πιο κρύο κάνει έξω, τόσο πιο πίσω μένει το σπίτι από τον στόχο.', 'Αύξησε λίγο την κλίση της καμπύλης (AUTO).'],
+  slope_high: ['info', 'Με κρύο το σπίτι ζεσταίνεται παραπάνω', 'Όσο πιο κρύο κάνει έξω, τόσο πιο πάνω από τον στόχο πηγαίνει το σπίτι.', 'Μείωσε λίγο την κλίση της καμπύλης (AUTO).'],
+  offset_low: ['warn', 'Το σπίτι μένει λίγο κάτω από τον στόχο', 'Η διαφορά είναι ίδια σε κάθε καιρό.', 'Αύξησε λίγο τη μετατόπιση (offset) της καμπύλης.'],
+  offset_high: ['info', 'Το σπίτι πηγαίνει λίγο πάνω από τον στόχο', 'Η διαφορά είναι ίδια σε κάθε καιρό, άρα καίγεται αέριο χωρίς λόγο.', 'Μείωσε λίγο τη μετατόπιση (offset) της καμπύλης.'],
+};
+/* Κανόνες συμπερασμάτων: σταθεροί, χωρίς τυχαιότητα. Κάθε συμπέρασμα λέει τι είδαμε, τι σημαίνει, τι μπορείς να κάνεις */
+function boilerInsights(card, a, mon, days) {
+  const at = mon?.attributes || {}, s = at.stats || {}, I = boilerIds(card._config.boiler), out = [];
+  const per = days === 1 ? 'Τελευταίες 24 ώρες' : `Τελευταίες ${days} ημέρες`;
+  const add = (id, lvl, title, text, rows = []) => out.push({ id, lvl, title, text, rows });
+  if ([I.climate, I.flame, I.ret].some((id) => !card.available(id))) {
+    add('link', 'warn', 'Δεν έρχονται στοιχεία από τον λέβητα', 'Κάποιες μετρήσεις του λέβητα δεν είναι διαθέσιμες αυτή τη στιγμή.', [['Πιθανή αιτία', 'Διακοπή σύνδεσης με το cloud του κατασκευαστή ή προσωρινό μπλοκάρισμα από πολλά αιτήματα. Συνήθως επανέρχεται μόνο του.']]);
+  }
+  if (a) {
+    const tot = a.zones.reduce((x, y) => x + y, 0) || 1, u50 = (a.zones[0] + a.zones[1]) / tot, u55 = u50 + a.zones[2] / tot;
+    if (a.sampledH < 1) {
+      add('wait', 'wait', 'Συλλογή δεδομένων', `Μέχρι τώρα ο λέβητας έχει ζεστάνει το σπίτι για ${durText(a.sampledH * 60) || '0′'}. Τα συμπεράσματα για τη συμπύκνωση εμφανίζονται μετά από τουλάχιστον μία ώρα καύσης, και για την καμπύλη μετά από μερικές ημέρες.`, [['Περίοδος', per]]);
+    } else {
+      const rows = [['Τι μετράμε', `Πόσο ζεστό γυρίζει το νερό από τα καλοριφέρ στον λέβητα όσο καίει για θέρμανση. Κάτω από ~${BI_DEW}° ο λέβητας «συμπυκνώνει»: παίρνει επιπλέον θερμότητα από τα καυσαέρια.`],
+        ['Στοιχεία', `Μέση επιστροφή ${fmt(a.avg, 0)}°, κάτω από ${BI_DEW}° το ${pcText(u55)} του χρόνου, σε ${fmt(a.sampledH, 1)} ώρες καύσης`],
+        ['Αξιοπιστία', biConfidence(a.sampledH)], ['Περίοδος', per]];
+      const gap = s.comfort_gap_24h, ft = s.flow_target;
+      if (u50 >= 0.8) add('cond', 'ok', 'Πολύ καλή συμπύκνωση', `Το νερό γυρίζει κάτω από 50° στο ${pcText(u50)} του χρόνου θέρμανσης. Ο λέβητας δουλεύει οικονομικά.`, [...rows, ['Τι μπορείς να κάνεις', 'Τίποτα. Συνέχισε έτσι.']]);
+      else if (a.median > BI_DEW) {
+        const todo = gap != null && gap < -0.5 ? 'Το σπίτι δεν φτάνει τον στόχο, οπότε μη χαμηλώσεις το νερό. Αν συνεχιστεί, ρώτα τεχνικό.'
+          : at.regulation_mode === 'fixed' && ft != null ? `Δοκίμασε λίγο χαμηλότερη θερμοκρασία νερού (π.χ. ${Math.round(ft) - 5}° αντί για ${Math.round(ft)}°) ή το AUTO, και δες για 2–3 ημέρες αν το σπίτι κρατά τον στόχο.`
+          : 'Δοκίμασε λίγο πιο ήπια καμπύλη και δες για 2–3 ημέρες αν το σπίτι κρατά τον στόχο.';
+        add('cond', 'warn', 'Το νερό γυρίζει πολύ ζεστό', `Η επιστροφή είναι συνήθως πάνω από ${BI_DEW}° (μέση ${fmt(a.avg, 0)}°). Ο λέβητας σχεδόν δεν συμπυκνώνει και καίει λίγο περισσότερο αέριο από όσο θα μπορούσε.`, [...rows, ['Τι μπορείς να κάνεις', todo]]);
+      } else add('cond', 'info', 'Μέτρια συμπύκνωση', `Το νερό γυρίζει κάτω από ${BI_DEW}° στο ${pcText(u55)} του χρόνου θέρμανσης (μέση ${fmt(a.avg, 0)}°).`, [...rows, ['Τι μπορείς να κάνεις', 'Λίγο χαμηλότερη θερμοκρασία νερού μπορεί να βοηθήσει, αρκεί το σπίτι να ζεσταίνεται κανονικά.']]);
+    }
+    if (a.avail != null && a.avail < 0.9) add('data', 'warn', 'Κενά στα δεδομένα', `Οι μετρήσεις του λέβητα έλειπαν το ${pcText(1 - a.avail)} του χρόνου (${a.gaps} διακοπές), οπότε τα συμπεράσματα είναι λιγότερο ακριβή.`, [['Περίοδος', per]]);
+  }
+  if (at.heating_ineffective) add('ineff', 'warn', 'Καίει αλλά το σπίτι δεν ζεσταίνεται', 'Στον τελευταίο έλεγχο ο λέβητας έκαιγε, αλλά η θερμοκρασία του σπιτιού δεν ανέβηκε.', [['Πιθανές αιτίες', 'Ανοιχτά παράθυρα, αέρας στα καλοριφέρ, κλειστές βάνες ή πολύ χαμηλή θερμοκρασία νερού.']]);
+  const pr = at.pressure, pmin = at.thresholds?.pressure_min ?? 1;
+  if (pr != null && at.pressure_problem) add('press', 'warn', pr < pmin ? 'Χαμηλή πίεση νερού' : 'Υψηλή πίεση νερού', `Η πίεση είναι ${fmt(pr, 1)} bar. Κανονικά είναι περίπου 1–2 bar.`,
+    [['Τι μπορείς να κάνεις', pr < pmin ? 'Συμπλήρωσε νερό ως περίπου 1,5 bar με κρύο λέβητα (οδηγίες στο εγχειρίδιο) ή ζήτα βοήθεια από τεχνικό.' : 'Ζήτα από τεχνικό να ελέγξει το δοχείο διαστολής.']]);
+  if (s.pressure_change_7d != null && s.pressure_change_7d <= -0.2) add('leak', 'warn', 'Η πίεση πέφτει σιγά σιγά', `${fmt(s.pressure_change_7d, 1)} bar την τελευταία εβδομάδα.`,
+    [['Τι σημαίνει', 'Μπορεί να υπάρχει μικρή διαρροή νερού στο κύκλωμα.'], ['Τι μπορείς να κάνεις', 'Κοίτα για υγρασία κάτω από καλοριφέρ και βάνες. Αν συνεχιστεί, ρώτα τεχνικό.']]);
+  if ((s.short_cycles_today ?? 0) >= 3 || at.short_cycling) add('cyc', 'info', 'Ανάβει και σβήνει συχνά', `${s.short_cycles_today ?? 0} σύντομοι κύκλοι σήμερα: ξανανάβει σε λιγότερο από ${at.thresholds?.short_cycle_min ?? 10}′.`,
+    [['Τι σημαίνει', 'Πολλά σύντομα ανάμματα φθείρουν τον λέβητα και ρίχνουν την απόδοση.'], ['Αξιοπιστία', 'Χαμηλή: οι μετρήσεις έρχονται ανά λίγα λεπτά, οπότε μερικοί κύκλοι χάνονται ή φαίνονται λάθος.'], ['Τι μπορείς να κάνεις', 'Αν επιμένει για αρκετές ημέρες, αξίζει να το δει τεχνικός.']]);
+  const cv = BI_COMFORT[s.comfort_verdict];
+  if (cv) add('comfort', cv[0], cv[1], cv[2], [['Τι μπορείς να κάνεις', cv[3]], ['Αξιοπιστία', BI_LEVEL[s.comfort_confidence] || (s.comfort_confidence != null ? String(s.comfort_confidence) : null)]]);
+  if (s.recommended_flow_at_0 != null) add('rec', 'info', 'Προτεινόμενη θερμοκρασία νερού', `Για να κρατά το σπίτι τον στόχο αρκεί νερό περίπου ${Math.round(s.recommended_flow_at_0)}° όταν έξω κάνει 0°.`,
+    [['Σύγκριση', s.flow_target != null ? `Τώρα ο λέβητας στοχεύει ${Math.round(s.flow_target)}°` : null], ['Κλίση καμπύλης', s.recommended_curve_slope != null ? fmt(s.recommended_curve_slope, 2) : null]]);
+  if (at.regulation_mode === 'fixed') add('mode', 'info', 'Σταθερή θερμοκρασία νερού', `Ο λέβητας ζεσταίνει το νερό των καλοριφέρ πάντα ${s.flow_target != null ? `στους ${Math.round(s.flow_target)}°` : 'στην ίδια θερμοκρασία'}, όποιος κι αν είναι ο καιρός.`,
+    [['Τι μπορείς να κάνεις', 'Με το AUTO ο λέβητας χαμηλώνει μόνος του το νερό όταν δεν κάνει πολύ κρύο έξω, και συνήθως καίει λιγότερο.']]);
+  else if (at.regulation_mode === 'weather_compensation') add('mode', 'ok', 'Αυτόματη ρύθμιση (AUTO)', 'Ο λέβητας προσαρμόζει μόνος του τη θερμοκρασία του νερού στον καιρό.',
+    [['Παρατηρούμενη καμπύλη', s.curve_slope != null ? `Το νερό ανεβαίνει ${fmt(s.curve_slope, 1)}° για κάθε 1° πιο κρύο έξω` : null]]);
+  const order = { warn: 0, info: 1, ok: 2, wait: 3 };
+  return out.sort((x, y) => order[x.lvl] - order[y.lvl]);
+}
+const dtText = (v) => (v < 5 ? 'πολύ μικρή' : v < 10 ? 'μικρή' : v <= 20 ? 'κανονική' : v <= 25 ? 'αυξημένη' : 'μεγάλη');
+function boilerInsightsTab(card, p) {
+  const I = boilerIds(card._config.boiler), mon = card.st(boilerMonitor(card)), at = mon?.attributes || {}, s = at.stats || {};
+  const open = (card._biOpen ??= new Set()), days = card._biDays || 1, hit = biCache.get(`${card._config.boiler}:${days}`);
+  popSegment(popSection(p), [[1, '24 ώρες'], [7, '7 ημέρες']].map(([d, label]) => ({ label, sel: d === days, tap: () => { card._biDays = d; p.refresh(); } })));
+  if ((!hit || Date.now() - hit.at > HISTORY_TTL) && !card._biLoad) {
+    card._biLoad = boilerAnalysis(card, days).finally(() => { card._biLoad = null; if (p.body.isConnected) p.refresh(); });
+  }
+  const a = hit?.data || null;
+  popInsights(popSectionInfo(p, 'Τι μας λένε οι μετρήσεις;', 'Συμπεράσματα από τις μετρήσεις του λέβητα. Πάτα σε ένα για να δεις τι σημαίνει και τι μπορείς να κάνεις. Είναι συμβουλές: τίποτα δεν αλλάζει αυτόματα.', open, 'top'), boilerInsights(card, a, mon, days), open);
+  if (!a) popSection(p).append(el('p', 'grp', hit?.err ? 'Το ιστορικό δεν φορτώθηκε.' : 'Φόρτωση ιστορικού…'));
+
+  const ret = card.num(I.ret), burning = card.val(I.flame) === 'on';
+  const cond = popSectionInfo(p, 'Συμπύκνωση', `Ο λέβητας είναι «συμπύκνωσης»: όταν το νερό γυρίζει από τα καλοριφέρ αρκετά κρύο (κάτω από ~${BI_DEW}°), οι υδρατμοί των καυσαερίων γίνονται νερό και δίνουν επιπλέον θερμότητα. Όσο πιο χαμηλά, τόσο πιο οικονομικά. Τα όρια είναι ενδεικτικά και το ποσοστό δεν είναι η απόδοση του λέβητα.`, open, 'cond');
+  popGauge(cond, isNaN(ret) ? null : ret, { lo: 30, hi: 70, bands: BI_ZONES.map(([to, , c]) => [to, c]), line: BI_DEW, marks: [30, 45, 50, 55, 60, 70] });
+  cond.append(el('p', 'small', isNaN(ret) ? 'Επιστροφή: μη διαθέσιμη' : `Επιστροφή τώρα ${Math.round(ret)}°${burning ? '' : ' · ο λέβητας δεν καίει, η τιμή δεν μετράει'}`));
+  if (a?.sampledH > 0) {
+    const tot = a.zones.reduce((x, y) => x + y, 0) || 1;
+    popZones(cond, BI_ZONES.map(([, label, color], i) => ({ label, color, v: a.zones[i] })), (a.zones[0] + a.zones[1] + a.zones[2]) / tot);
+    cond.append(el('p', 'small', `Χρόνος θέρμανσης ανά θερμοκρασία επιστροφής · η γραμμή χωρίζει το κάτω από ${BI_DEW}°`));
+    popFacts(popSection(p), [['Μέση επιστροφή', `${fmt(a.avg, 0)}°`, 'water'], ['Διάμεση', a.median != null ? `${fmt(a.median, 0)}°` : null, 'equal'],
+      ['9 στις 10 κάτω από', a.p90 != null ? `${fmt(a.p90, 0)}°` : null, 'percent'], ['Μέγιστη', a.max != null ? `${fmt(a.max, 0)}°` : null, 'arrow_upward']]);
+  }
+
+  const fl = card.num(I.flow), sp = card.num(I.setpoint), dtNow = !isNaN(fl) && !isNaN(ret) && burning ? fl - ret : null;
+  popFacts(popSectionInfo(p, 'Νερό καλοριφέρ', 'Προσαγωγή είναι το νερό που φεύγει από τον λέβητα προς τα καλοριφέρ, επιστροφή αυτό που γυρίζει. Η διαφορά τους (ΔT) δείχνει πόση θερμότητα άφησαν τα καλοριφέρ στο σπίτι. Για καλοριφέρ συνήθως είναι 10–20°. Πολύ μικρή διαφορά: μικρή ανάγκη ή γρήγορη κυκλοφορία. Πολύ μεγάλη: το νερό κυκλοφορεί αργά.', open, 'dt'), [
+    ['Προσαγωγή τώρα', isNaN(fl) ? null : `${Math.round(fl)}°`, 'arrow_upward'],
+    ['Στόχος νερού', isNaN(sp) || !burning ? (s.flow_target != null ? `${Math.round(s.flow_target)}°` : null) : `${Math.round(sp)}°`, 'flag'],
+    ['Διαφορά τώρα', dtNow == null ? (burning ? null : 'όταν καίει') : `${fmt(dtNow, 0)}° · ${dtText(dtNow)}`, 'compare_arrows'],
+    ['Μέση διαφορά', a?.dt != null ? `${fmt(a.dt, 0)}° · ${dtText(a.dt)}` : null, 'functions'],
+    ['Απόκλιση από στόχο', s.flow_deviation != null ? `${s.flow_deviation > 0 ? '+' : ''}${fmt(s.flow_deviation, 1)}°` : null, 'swap_vert'],
+    ['Ρύθμιση', at.regulation_mode === 'fixed' ? 'Σταθερή' : at.regulation_mode === 'weather_compensation' ? 'AUTO' : null, 'tune'],
+  ]);
+
+  const burner = popSectionInfo(p, 'Καυστήρας', 'Κάθε φορά που ανάβει η φλόγα είναι ένας κύκλος. Λίγοι και μεγάλοι κύκλοι είναι καλύτεροι από πολλούς σύντομους. Οι μετρήσεις έρχονται ανά λίγα λεπτά, οπότε πολύ σύντομοι κύκλοι μπορεί να μη φαίνονται.', open, 'burn');
+  popFacts(burner, [['Κύκλοι σήμερα', s.cycles_today != null ? String(s.cycles_today) : null, 'repeat'],
+    ['Καύση σήμερα', s.burn_hours_today != null ? durText(s.burn_hours_today * 60) || '0′' : null, 'local_fire_department'],
+    ['Τυπική διάρκεια', s.avg_burn_min != null ? durText(s.avg_burn_min) : null, 'timer'],
+    ['Σύντομοι σήμερα', s.short_cycles_today != null ? String(s.short_cycles_today) : null, 'bolt'],
+    ['Καίει, τελ. 24ω', s.duty_cycle != null ? `${fmt(s.duty_cycle, 0)}%` : null, 'percent'],
+    ['Αέριο σήμερα', s.gas_today != null ? `${fmt(s.gas_today, 1)} kWh` : null, 'gas_meter']]);
+
+  const last = Math.max(...Object.values(I).map((id) => new Date(card.st(id)?.last_updated || 0).getTime()));
+  popFacts(popSectionInfo(p, 'Ποιότητα δεδομένων', 'Πόσο πλήρεις είναι οι μετρήσεις που στηρίζουν τα παραπάνω. Τα στοιχεία έρχονται από το cloud του κατασκευαστή ανά λίγα λεπτά, και η κατανάλωση ανά μισή ώρα περίπου.', open, 'dq'), [
+    ['Διαθεσιμότητα', a?.avail != null ? pcText(a.avail) : null, 'signal_cellular_alt'],
+    ['Τελευταία αλλαγή', last > 0 ? agoText(last) : null, 'update'],
+    ['Διακοπές', a ? String(a.gaps) : null, 'link_off'],
+    ['Καταγραφή από', a ? new Date(a.first).toLocaleString('el-GR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null, 'history'],
+    ['Καύση που αναλύθηκε', a ? durText(a.sampledH * 60) || '0′' : null, 'query_stats'],
+  ]);
+  if (!mon) popSection(p).append(el('p', 'small', 'Χωρίς το Boiler Monitor φαίνονται μόνο τα στοιχεία από το ιστορικό.'));
+}
 function boilerPopup(card) {
   const c = card._config, I = boilerIds(c.boiler), id = I.climate;
   if (!card.available(id)) return card.moreInfo(id);
   const set = (service, data) => card.call('climate', service, { entity_id: id, ...data });
+  const bi = !!boilerMonitor(card);
   openPopup(card, {
     icon: 'local_fire_department', size: 'md', title: c.name || 'Λέβητας', accent: () => c.color || '#e0702a',
+    idle: (tab) => (tab === 'bi' ? BI_IDLE_MS : 0),
     status: () => {
       const s = card.st(id), a = s?.attributes || {}, fl = card.val(I.flame) === 'on';
       const st = s?.state === 'off' ? 'Κλειστή θέρμανση' : fl && card.val(I.heatReq) === 'on' ? 'Θερμαίνει' : 'Σε αναμονή';
       return [st, a.current_temperature != null && `χώρος ${fmt(a.current_temperature, 1)}°`].filter(Boolean).join(' · ');
     },
-    tabs: [{ id: 'now', label: 'Θέρμανση' }, { id: 'set', label: 'Ρυθμίσεις' }],
-    actions: (tab) => { if (tab === 'set') return []; const off = card.val(id) === 'off'; return [{ label: off ? 'Άναμμα θέρμανσης' : 'Κλείσιμο θέρμανσης', icon: 'power_settings_new', pri: !off, tap: () => set('set_hvac_mode', { hvac_mode: off ? 'heat' : 'off' }) }]; },
+    tabs: [{ id: 'now', label: 'Θέρμανση' }, { id: 'set', label: 'Ρυθμίσεις' }, ...(bi ? [{ id: 'bi', label: 'Ανάλυση', icon: 'insights' }] : [])],
+    actions: (tab) => { if (tab === 'set' || tab === 'bi') return []; const off = card.val(id) === 'off'; return [{ label: off ? 'Άναμμα θέρμανσης' : 'Κλείσιμο θέρμανσης', icon: 'power_settings_new', pri: !off, tap: () => set('set_hvac_mode', { hvac_mode: off ? 'heat' : 'off' }) }]; },
     render: (p, tab) => {
+      if (tab === 'bi') return boilerInsightsTab(card, p);
       const s = card.st(id), a = s?.attributes || {}, by = a.target_temp_step || 0.5;
       if (tab === 'set') {
         /* Χειμώνας: θέρμανση και ζεστό νερό. Καλοκαίρι: μόνο ζεστό νερό */
@@ -3819,6 +4079,7 @@ class WallTileCard extends Wall2Card {
       ['switch_entity', 'Αφυγραντήρας: διακόπτης συμπιεστή (για «Ξεκινά» / «Γέμισε»)', ent('switch')],
       ['room_entity', 'Αφυγραντήρας: επιλογή δωματίου (select)', ent(['select', 'input_select'])],
       ['boiler', 'Λέβητας: πρόθεμα entities (π.χ. boiler → climate.boiler, sensor.boiler_pressure)', TEXT],
+      ['monitor_entity', 'Λέβητας: status του Boiler Monitor (προαιρετικό, βρίσκεται αυτόματα)', ent('sensor')],
       ['toggle_entity', 'Το ⏻ ανάβει άλλο entity (π.χ. πρίζα του καθαριστή)', ent(['switch', 'input_boolean', 'fan'])],
       ['usage_entity', 'Κατανάλωση W μόνο για το popup', ent('sensor')],
       ['attention_entity', 'Θέλει προσοχή: entity (προαιρετικό)', ANY],
@@ -3833,7 +4094,7 @@ class WallTileCard extends Wall2Card {
     const c = this._config;
     const wd = c.washdata ? ['state', 'program', 'progress', 'time_remaining', 'elapsed_time', 'total_duration', 'current_power'].map((k) => `sensor.${c.washdata}_${k}`) : [];
     return [...wd, c.cycle_energy_entity, c.entity, c.value_entity, c.secondary_entity, c.power_entity, c.remaining_entity, c.total_entity, c.progress_entity,
-      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity, c.toggle_entity, c.usage_entity, c.room_entity, ...(c.energy_entities || []), ...(c.boiler ? Object.values(boilerIds(c.boiler)) : [])];
+      c.finish_entity, c.duration_entity, c.humidity_entity, c.attention_entity, c.switch_entity, c.toggle_entity, c.usage_entity, c.room_entity, ...(c.energy_entities || []), ...(c.boiler ? [...Object.values(boilerIds(c.boiler)), boilerMonitor(this)] : [])];
   }
   template() {
     return `<div class="card"><div class="nm"></div><div class="sb"></div><button class="ms fill pw" aria-label="On/Off">power_settings_new</button>

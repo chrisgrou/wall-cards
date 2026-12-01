@@ -35,6 +35,15 @@ const states = {
   'binary_sensor.dry': S('on'), 'sensor.dry_rem': S(65, { unit_of_measurement: 'min' }), 'sensor.dry_tot': S(100, { unit_of_measurement: 'min' }),
   'input_select.dish': S('finished', { options: ['on', 'off', 'finished'] }),
   'climate.boiler': S('heat', { friendly_name: 'Λέβητας', temperature: 22, current_temperature: 21.3, hvac_action: 'heating', target_temp_step: 0.5, min_temp: 5, max_temp: 30 }),
+  /* Λέβητας με πρόθεμα boiler (όπως η Ariston) και ψεύτικο Boiler Monitor για την καρτέλα Ανάλυση */
+  'binary_sensor.boiler_flame': S('on'), 'binary_sensor.boiler_dhw_flame': S('off'), 'binary_sensor.boiler_heat_request': S('on'),
+  'sensor.boiler_flow': S(58), 'sensor.boiler_return': S(52), 'sensor.boiler_flow_setpoint': S(60), 'sensor.boiler_pressure': S(1.4),
+  'sensor.boiler_errors': S(0), 'sensor.boiler_outside_temp': S(3), 'sensor.boiler_heating_gas': S(18.2), 'sensor.boiler_dhw_gas': S(1.1),
+  'water_heater.boiler': S('Disabled', { temperature: 50, min_temp: 36, max_temp: 60, operation_list: ['Disabled', 'Time Based', 'Always active'], operation_mode: 'Disabled' }),
+  'sensor.boiler_monitor_status': S('heating', { monitor: 'boiler_monitor', sources: { thermostat: 'climate.boiler' }, regulation_mode: 'fixed', pressure: 1.4,
+    thresholds: { return: 55, short_cycle_min: 10, pressure_min: 1, pressure_max: 2.5 },
+    stats: { cycles_today: 7, short_cycles_today: 3, avg_burn_min: 24, burn_hours_today: 3.2, duty_cycle: 41, gas_today: 18.2, flow_target: 60, flow_deviation: -1.2,
+      comfort_verdict: 'offset_high', comfort_confidence: 'medium', comfort_gap_24h: 0.6, recommended_flow_at_0: 52, recommended_curve_slope: 1.1 } }),
   'climate.ac': S('cool', { friendly_name: 'Κλιματιστικό', temperature: 23, current_temperature: 24.7, target_temp_step: 0.5, min_temp: 16, max_temp: 30, hvac_modes: ['off', 'cool', 'heat', 'dry', 'fan_only'], fan_modes: ['Auto', 'Silence', '1', '2', '3', '4', '5'], fan_mode: '3', swing_modes: ['off', 'vertical', 'horizontal', 'both'], swing_mode: 'vertical' }),
   'switch.heater': S('off'), 'timer.heater': S('idle', { duration: '0:15:00' }),
   'binary_sensor.pur': S('on'), 'input_select.pur': S('Medium', { options: ['Off', 'Sleep', 'Low', 'Medium', 'High'] }), 'script.pur_on': S('off'), 'script.pur_off': S('off'), 'sensor.pm25': S(8),
@@ -106,6 +115,8 @@ const hass = {
     if (msg.type !== 'history/history_during_period') return {};
     const out = {};
     for (const id of msg.entity_ids) {
+      /* Φλόγα: αναμμένη δύο στις τρεις μισάωρες· ΖΝΧ: σβηστή */
+      if (id.includes('flame')) { out[id] = Array.from({ length: 49 }, (_, i) => ({ s: id.includes('dhw') || i % 3 === 2 ? 'off' : 'on', lu: (Date.now() - (48 - i) * 1800000) / 1000 })); continue; }
       const v = parseFloat(states[id]?.state);
       out[id] = Array.from({ length: 49 }, (_, i) => ({ s: String(v + Math.sin(i / 8 + id.length) * (id.endsWith('_h') ? 6 : 1.5) - (id.endsWith('_h') ? (48 - i) / 8 : 0)), lu: (Date.now() - (48 - i) * 1800000) / 1000 }));
     }
@@ -152,6 +163,7 @@ add('wall-climate-card', { entity: 'climate.boiler' });
 add('wall-climate-card', { entity: 'climate.ac', label: 'Σαλόνι' });
 add('wall-ac-card', { entity: 'climate.ac' });
 add('wall-boiler-card', { entity: 'climate.boiler' });
+add('wall-tile', { entity: 'climate.boiler', boiler: 'boiler', label: 'Λέβητας' });
 add('wall-heater-card', { entity: 'switch.heater', timer_entity: 'timer.heater' });
 add('wall-purifier-card', { entity: 'binary_sensor.pur', level_entity: 'input_select.pur', on_entity: 'script.pur_on', off_entity: 'script.pur_off' });
 add('wall-switch-card', { entity: 'light.demo', label: 'Παιδικό' });
